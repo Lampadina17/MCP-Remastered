@@ -8,6 +8,7 @@ import mcp.remastered.engine.mojang.VersionJson;
 import mcp.remastered.engine.mojang.VersionManifest;
 import mcp.remastered.engine.network.AssetDownloader;
 import mcp.remastered.engine.network.Http;
+import mcp.remastered.engine.pipeline.decompile.ReadableLiterals;
 import mcp.remastered.engine.pipeline.decompile.VineflowerDecompiler;
 import mcp.remastered.engine.pipeline.patch.*;
 import mcp.remastered.engine.pipeline.patch.bytecode.BytecodeFixes;
@@ -339,6 +340,7 @@ public final class Pipeline {
 
         Files.createDirectories(target);
         new VineflowerDecompiler(Runtime.getRuntime().availableProcessors()).decompile(clientJar, target, libraries);
+        ReadableLiterals.apply(target);
 
         // The decompiler saves the resources of the jar next to the sources. They belong in the
         // resources of the project, not in its sources, so they are taken out of the tree.
@@ -366,6 +368,9 @@ public final class Pipeline {
      * @throws IOException when the repairs cannot be read
      */
     private int repairSources(Path target, String versionId) throws IOException {
+        if (!Files.isDirectory(workspace.fixes().resolve(versionId))) {
+            console.println("  ! No source repairs for " + versionId + ": this version is not supported yet and its sources are unlikely to compile.");
+        }
         SourcePatches.Result result = SourcePatches.apply(workspace.fixes(), target, versionId);
         if (result.applied() > 0) {
             console.println("  " + result.applied() + " files repaired.");
