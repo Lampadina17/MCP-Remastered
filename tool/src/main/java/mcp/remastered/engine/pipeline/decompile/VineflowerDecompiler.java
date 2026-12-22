@@ -44,6 +44,8 @@ public final class VineflowerDecompiler {
         options.put("decompile-enums", "1");
         options.put("remove-bridge", "1");
         options.put("hide-default-constructor", "1");
+        // Named constants come from ReadableLiterals: the decompiler changes the value of some of them.
+        options.put("keep-literals", "1");
 
         BaseDecompiler decompiler = new BaseDecompiler(new DirectoryResultSaver(destination), options, new SilentLogger());
 

@@ -29,7 +29,7 @@ public final class BytecodeFixes {
      */
     public static List<BytecodePatch> forVersion(String version) {
         return switch (version) {
-            case "26.1", "26.2", "26.3" -> List.of(
+            case "26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1" -> List.of(
                     // A superclass method that returns its own type needs the conversion back.
                     new GenericSuperReturn(),
                     // The same, for the method of the class itself.
@@ -43,7 +43,9 @@ public final class BytecodeFixes {
                     // The two local variables of the same method that share a name.
                     new UniqueLocalNames(),
                     // The method reference that builds a comparator.
-                    new ComparatorMethodReference()
+                    new ComparatorMethodReference(),
+                    // The height of a line of text, which the compiler replaced with its value.
+                    new InlinedLineHeight()
             );
             default -> List.of();
         };

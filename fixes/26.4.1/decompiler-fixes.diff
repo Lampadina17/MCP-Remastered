@@ -1,0 +1,2606 @@
+diff --git a/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java b/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java
+index 9f4ab10..99b938e 100644
+--- a/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java
++++ b/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java
+@@ -276,7 +276,7 @@ public class RealmsPdpScreen extends RealmsScreen {
+          );
+       }
+ 
+-      private void addHeader(final Component title, final @Nullable RealmsPdpScreen.PdpHeaderEntry.Subtitle subTitle) {
++      private void addHeader(final Component title, final RealmsPdpScreen.PdpHeaderEntry.@Nullable Subtitle subTitle) {
+          RealmsPdpScreen.PdpHeaderEntry entry = RealmsPdpScreen.this.new PdpHeaderEntry(title, subTitle);
+          this.addEntry(entry, entry.entryHeight());
+       }
+diff --git a/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java b/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
+index b8efc72..ca3adbc 100644
+--- a/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
++++ b/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
+@@ -19,7 +19,6 @@ import com.mojang.renderpearl.util.ScissorState;
+ import com.mojang.renderpearl.util.TextureViewAndSampler;
+ import com.mojang.renderpearl.util.UncheckedAutoCloseable;
+ import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
+-import java.lang.runtime.SwitchBootstraps;
+ import java.nio.ByteBuffer;
+ import java.nio.IntBuffer;
+ import java.util.ArrayList;
+@@ -588,155 +587,56 @@ class GlCommandEncoder implements CommandEncoderBackend, UncheckedAutoCloseable
+       if (renderPass.anyUniformDirty) {
+          renderPass.anyUniformDirty = false;
+ 
+-         label149:
+          for (int i = 0; i < renderPass.dirtyUniforms.size(); i++) {
+             if (renderPass.dirtyUniforms.getBoolean(i)) {
+                renderPass.dirtyUniforms.set(i, false);
+                Uniform dirtyUniform = glProgram.getUniform(i);
+                if (dirtyUniform != null) {
+-                  Uniform var5 = dirtyUniform;
+-                  byte var6 = 0;
+-
+-                  while (true) {
+-                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+-                        case 0:
+-                           Uniform.Ubo var7 = (Uniform.Ubo)var5;
+-                           Uniform.Ubo var49 = var7;
+-
+-                           try {
+-                              var50 = var49.blockBinding();
+-                           } catch (Throwable var19) {
+-                              throw new MatchException(var19.toString(), var19);
+-                           }
+-
+-                           int var27 = var50;
+-                           if (true) {
+-                              int blockBinding = var27;
+-                              GpuBufferSlice var28 = (GpuBufferSlice)renderPass.uniforms.get(i);
+-                              GL33C.glBindBufferRange(35345, blockBinding, ((GlBuffer)var28.buffer()).handle(), var28.offset(), var28.length());
+-                              continue label149;
+-                           }
+-
+-                           var6 = 1;
+-                           break;
+-                        case 1:
+-                           Uniform.Utb bufferView = (Uniform.Utb)var5;
+-                           Uniform.Utb var42 = bufferView;
+-
+-                           try {
+-                              var42.stateManager();
+-                           } catch (Throwable var25) {
+-                              throw new MatchException(var25.toString(), var25);
+-                           }
+-
+-                           var42 = bufferView;
+-
+-                           try {
+-                              var44 = var42.samplerIndex();
+-                           } catch (Throwable var24) {
+-                              throw new MatchException(var24.toString(), var24);
+-                           }
+-
+-                           int var29 = var44;
+-                           if (true) {
+-                              int samplerIndex = var29;
+-                              var42 = bufferView;
+-
+-                              try {
+-                                 var46 = var42.format();
+-                              } catch (Throwable var23) {
+-                                 throw new MatchException(var23.toString(), var23);
+-                              }
+-
+-                              GpuFormat var30 = var46;
+-                              GpuFormat format = var30;
+-                              var42 = bufferView;
+-
+-                              try {
+-                                 var48 = var42.texture();
+-                              } catch (Throwable var22) {
+-                                 throw new MatchException(var22.toString(), var22);
+-                              }
+-
+-                              var29 = var48;
+-                              if (true) {
+-                                 int texture = var29;
+-                                 this.stateManager._activeTexture(33984 + samplerIndex);
+-                                 GL33C.glBindTexture(35882, texture);
+-                                 GpuBufferSlice var32 = (GpuBufferSlice)renderPass.uniforms.get(i);
+-                                 GL33C.glTexBuffer(35882, GlConst.toGlInternalId(format), ((GlBuffer)var32.buffer()).handle());
+-                                 continue label149;
+-                              }
+-                           }
+-
+-                           var6 = 2;
+-                           break;
+-                        case 2:
+-                           Uniform.Sampler bufferView1 = (Uniform.Sampler)var5;
+-                           Uniform.Sampler var40 = bufferView1;
+-
+-                           try {
+-                              var41 = var40.samplerIndex();
+-                           } catch (Throwable var21) {
+-                              throw new MatchException(var21.toString(), var21);
+-                           }
+-
+-                           int var33 = var41;
+-                           if (true) {
+-                              int samplerIndex2 = var33;
+-                              TextureViewAndSampler viewAndSampler = (TextureViewAndSampler)renderPass.uniforms.get(i);
+-                              if (viewAndSampler != null) {
+-                                 GlTextureView textureView = (GlTextureView)viewAndSampler.view();
+-                                 this.stateManager._activeTexture(33984 + samplerIndex2);
+-                                 GlTexture texture2 = textureView.texture();
+-                                 int target;
+-                                 if ((texture2.usage() & 16) != 0) {
+-                                    target = 34067;
+-                                    GL33C.glBindTexture(34067, texture2.id);
+-                                 } else {
+-                                    target = 3553;
+-                                    this.stateManager._bindTexture(texture2.id);
+-                                 }
+-
+-                                 GL33C.glBindSampler(samplerIndex2, ((GlSampler)viewAndSampler.sampler()).getId());
+-                                 GL33C.glTexParameteri(target, 33084, textureView.baseMipLevel());
+-                                 GL33C.glTexParameteri(target, 33085, textureView.baseMipLevel() + textureView.mipLevels() - 1);
+-                              }
+-                              continue label149;
+-                           }
+-
+-                           var6 = 3;
+-                           break;
+-                        case 3:
+-                           Uniform.InputAttachment viewAndSampler = (Uniform.InputAttachment)var5;
+-                           Uniform.InputAttachment var10000 = viewAndSampler;
+-
+-                           try {
+-                              var39 = var10000.samplerIndex();
+-                           } catch (Throwable var20) {
+-                              throw new MatchException(var20.toString(), var20);
+-                           }
+-
+-                           int textureView1 = var39;
+-                           if (true) {
+-                              int samplerIndex4 = textureView1;
+-                              GlTextureView textureView1x = (GlTextureView)renderPass.uniforms.get(i);
+-                              if (textureView1x != null) {
+-                                 this.stateManager._activeTexture(33984 + samplerIndex4);
+-                                 GlTexture texture3 = textureView1x.texture();
+-                                 this.stateManager._bindTexture(texture3.id);
+-                                 GL33C.glBindSampler(samplerIndex4, 0);
+-                                 GL33C.glTexParameteri(3553, 33084, textureView1x.baseMipLevel());
+-                                 GL33C.glTexParameteri(3553, 33085, textureView1x.baseMipLevel() + textureView1x.mipLevels() - 1);
+-                              }
+-                              continue label149;
++                  switch (dirtyUniform) {
++                     case Uniform.Ubo(int blockBinding) -> {
++                        GpuBufferSlice bufferView = (GpuBufferSlice)renderPass.uniforms.get(i);
++                        GL33C.glBindBufferRange(
++                           35345, blockBinding, ((GlBuffer)bufferView.buffer()).handle(), bufferView.offset(), bufferView.length()
++                        );
++                     }
++                     case Uniform.Utb(GlStateManager _, int samplerIndex, GpuFormat format, int texture) -> {
++                        this.stateManager._activeTexture(33984 + samplerIndex);
++                        GL33C.glBindTexture(35882, texture);
++                        GpuBufferSlice bufferView = (GpuBufferSlice)renderPass.uniforms.get(i);
++                        GL33C.glTexBuffer(35882, GlConst.toGlInternalId(format), ((GlBuffer)bufferView.buffer()).handle());
++                     }
++                     case Uniform.Sampler(int samplerIndex) -> {
++                        TextureViewAndSampler viewAndSampler = (TextureViewAndSampler)renderPass.uniforms.get(i);
++                        if (viewAndSampler != null) {
++                           GlTextureView textureView = (GlTextureView)viewAndSampler.view();
++                           this.stateManager._activeTexture(33984 + samplerIndex);
++                           GlTexture texture = textureView.texture();
++                           int target;
++                           if ((texture.usage() & 16) != 0) {
++                              target = 34067;
++                              GL33C.glBindTexture(34067, texture.id);
++                           } else {
++                              target = 3553;
++                              this.stateManager._bindTexture(texture.id);
+                            }
+ 
+-                           var6 = 4;
+-                           break;
+-                        default:
+-                           throw new IllegalArgumentException();
++                           GL33C.glBindSampler(samplerIndex, ((GlSampler)viewAndSampler.sampler()).getId());
++                           GL33C.glTexParameteri(target, 33084, textureView.baseMipLevel());
++                           GL33C.glTexParameteri(target, 33085, textureView.baseMipLevel() + textureView.mipLevels() - 1);
++                        }
++                     }
++                     case Uniform.InputAttachment(int samplerIndex) -> {
++                        GlTextureView textureView = (GlTextureView)renderPass.uniforms.get(i);
++                        if (textureView != null) {
++                           this.stateManager._activeTexture(33984 + samplerIndex);
++                           GlTexture texture = textureView.texture();
++                           this.stateManager._bindTexture(texture.id);
++                           GL33C.glBindSampler(samplerIndex, 0);
++                           GL33C.glTexParameteri(3553, 33084, textureView.baseMipLevel());
++                           GL33C.glTexParameteri(3553, 33085, textureView.baseMipLevel() + textureView.mipLevels() - 1);
++                        }
+                      }
++                     default -> throw new IllegalArgumentException();
+                   }
+                }
+             }
+diff --git a/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java b/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
+index 31bc743..ac0cd87 100644
+--- a/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
++++ b/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
+@@ -169,15 +169,15 @@ public class GlPipelineRecompiler {
+                   Spvc.spvc_compiler_set_name(compiler, resource.id(), String.format(Locale.ROOT, "_uniform_%02d_%02d", descriptorSet, binding));
+                   break;
+                case 9:
+-                  String blockName = "_push_constants_instance";
++                  String pushBlockName = "_push_constants_instance";
+                   if (this.debugMode) {
+                      String existingBlockName = Spvc.spvc_compiler_get_name(compiler, resource.base_type_id());
+                      if (existingBlockName != null) {
+-                        blockName = existingBlockName;
++                        pushBlockName = existingBlockName;
+                      }
+                   }
+ 
+-                  Spvc.spvc_compiler_set_name(compiler, resource.id(), blockName);
++                  Spvc.spvc_compiler_set_name(compiler, resource.id(), pushBlockName);
+                   Spvc.spvc_compiler_set_name(compiler, resource.base_type_id(), "_push_constants");
+             }
+          }
+diff --git a/com/mojang/renderpearl/backend/vulkan/init/FeatureSet.java b/com/mojang/renderpearl/backend/vulkan/init/FeatureSet.java
+index e545babbee..00d12876ca 100644
+--- a/com/mojang/renderpearl/backend/vulkan/init/FeatureSet.java
++++ b/com/mojang/renderpearl/backend/vulkan/init/FeatureSet.java
+@@ -12,6 +12,16 @@ import org.lwjgl.vulkan.VkPhysicalDevice;
+ import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
+ 
+ public record FeatureSet(String name, Set<String> extensions, Set<VulkanFeature> features, FeatureSet.Condition condition) {
++   /**
++    * The sets are copied, so that whoever builds a feature set cannot change it afterwards.
++    */
++   public FeatureSet(final String name, final Set<String> extensions, final Set<VulkanFeature> features, final FeatureSet.Condition condition) {
++      this.name = name;
++      this.extensions = Set.copyOf(extensions);
++      this.features = Set.copyOf(features);
++      this.condition = condition;
++   }
++
+    public FeatureSet(final String name, final Set<String> extensions, final Set<VulkanFeature> features) {
+       this(name, extensions, features, FeatureSet.Condition.IDENTITY_CONDITION);
+    }
+diff --git a/com/mojang/renderpearl/frontend/FrontendRenderPass.java b/com/mojang/renderpearl/frontend/FrontendRenderPass.java
+index 1d05c17..b49e191 100644
+--- a/com/mojang/renderpearl/frontend/FrontendRenderPass.java
++++ b/com/mojang/renderpearl/frontend/FrontendRenderPass.java
+@@ -606,30 +606,10 @@ public class FrontendRenderPass implements RenderPass, RenderPass.UniformUploade
+ 
+                      throw new IllegalArgumentException("UTB value must be GpuBufferSlice");
+                   case COMBINED_IMAGE_SAMPLER:
+-                     if (!(value instanceof TextureViewAndSampler var9)) {
++                     if (!(value instanceof TextureViewAndSampler(GpuTextureView textureView, GpuSampler sampler))) {
+                         throw new IllegalArgumentException("Sampler value must be TextureViewAndSampler");
+                      }
+ 
+-                     TextureViewAndSampler var10000 = var9;
+-
+-                     try {
+-                        var34 = var10000.view();
+-                     } catch (Throwable var18) {
+-                        throw new MatchException(var18.toString(), var18);
+-                     }
+-
+-                     GpuTextureView length1 = var34;
+-                     GpuTextureView textureView = length1;
+-                     var10000 = var9;
+-
+-                     try {
+-                        var36 = var10000.sampler();
+-                     } catch (Throwable var17) {
+-                        throw new MatchException(var17.toString(), var17);
+-                     }
+-
+-                     GpuSampler var30 = var36;
+-                     GpuSampler sampler = var30;
+                      if (textureView.isClosed()) {
+                         throw new IllegalStateException("Texture view " + uniform.name() + " (" + textureView.texture().getLabel() + ") has been closed!");
+                      }
+diff --git a/net/minecraft/advancements/predicates/MinMaxBounds.java b/net/minecraft/advancements/predicates/MinMaxBounds.java
+index 345b5e6..8d68de2 100644
+--- a/net/minecraft/advancements/predicates/MinMaxBounds.java
++++ b/net/minecraft/advancements/predicates/MinMaxBounds.java
+@@ -77,7 +77,7 @@ public interface MinMaxBounds<T extends Comparable<T>> {
+       }
+ 
+       public static <T extends Comparable<T>> MinMaxBounds.Bounds<T> any() {
+-         return new MinMaxBounds.Bounds<>(Optional.empty(), Optional.empty());
++         return new MinMaxBounds.Bounds<T>(Optional.empty(), Optional.empty());
+       }
+ 
+       public static <T extends Comparable<T>> MinMaxBounds.Bounds<T> exactly(final T value) {
+diff --git a/net/minecraft/advancements/predicates/entity/PlayerPredicate.java b/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
+index 53798a6..2f21a4c 100644
+--- a/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
++++ b/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
+@@ -256,11 +256,11 @@ public record PlayerPredicate(
+       private static <T> MapCodec<PlayerPredicate.StatMatcher<T>> createTypedCodec(final StatType<T> type) {
+          return RecordCodecBuilder.mapCodec(
+             i -> i.group(
+-                  (App<Mu<? extends PlayerPredicate.StatMatcher<?>>, Holder<T>>)type.getRegistry()
++                  type.getRegistry()
+                      .holderByNameCodec()
+                      .fieldOf("stat")
+                      .forGetter(PlayerPredicate.StatMatcher::value),
+-                  (App<Mu<? extends PlayerPredicate.StatMatcher<?>>, MinMaxBounds.Ints>)MinMaxBounds.Ints.CODEC
++                  MinMaxBounds.Ints.CODEC
+                      .optionalFieldOf("value", MinMaxBounds.Ints.ANY)
+                      .forGetter(PlayerPredicate.StatMatcher::range)
+                )
+diff --git a/net/minecraft/client/Minecraft.java b/net/minecraft/client/Minecraft.java
+index 2145758..165e61f 100644
+--- a/net/minecraft/client/Minecraft.java
++++ b/net/minecraft/client/Minecraft.java
+@@ -2585,7 +2585,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements
+    }
+ 
+    public CompletableFuture<Void> delayTextureReload() {
+-      return this.<CompletableFuture<Void>>submit(this::reloadResourcePacks).thenCompose(result -> (CompletionStage<Void>)result);
++      return this.<CompletableFuture<Void>>submit((java.util.function.Supplier<CompletableFuture<Void>>) this::reloadResourcePacks).thenCompose(result -> (CompletionStage<Void>)result);
+    }
+ 
+    public void updateReportEnvironment(final ReportEnvironment environment) {
+diff --git a/net/minecraft/client/OptionInstance.java b/net/minecraft/client/OptionInstance.java
+index c11f387..689164d 100644
+--- a/net/minecraft/client/OptionInstance.java
++++ b/net/minecraft/client/OptionInstance.java
+@@ -215,7 +215,7 @@ public final class OptionInstance<T> {
+       }
+ 
+       static <T> OptionInstance.ButtonFactory<T> textCycleButton(final OptionInstance.CycleableValueSet<T> valueSet) {
+-         return (instance, tooltip, options, x, y, width, onValueChanged) -> CycleButton.builder(instance.toString, instance::get)
++         return (instance, tooltip, options, x, y, width, onValueChanged) -> CycleButton.builder(instance.toString, (java.util.function.Supplier<T>)instance::get)
+             .withValues(valueSet.valueListSupplier())
+             .withTooltip(tooltip)
+             .create(x, y, width, 20, instance.caption, (var3x, value) -> {
+@@ -228,7 +228,7 @@ public final class OptionInstance<T> {
+       static <T> OptionInstance.ButtonFactory<T> iconCycleButton(
+          final OptionInstance.CycleableValueSet<T> valueSet, final Function<T, ScaledWidgetSprites> iconProvider
+       ) {
+-         return (instance, tooltip, options, x, y, width, onValueChanged) -> SpriteIconCycleButton.builder(instance.caption, instance.toString, instance::get)
++         return (instance, tooltip, options, x, y, width, onValueChanged) -> SpriteIconCycleButton.builder(instance.caption, instance.toString, (java.util.function.Supplier<T>)instance::get)
+             .withValues(valueSet.valueListSupplier())
+             .sprite(iconProvider)
+             .size(width, 20)
+diff --git a/net/minecraft/client/PeriodicNotificationManager.java b/net/minecraft/client/PeriodicNotificationManager.java
+index 8f1af1e..854220f 100644
+--- a/net/minecraft/client/PeriodicNotificationManager.java
++++ b/net/minecraft/client/PeriodicNotificationManager.java
+@@ -118,6 +118,9 @@ public class PeriodicNotificationManager
+    }
+ 
+    public record Notification(long delay, long period, String title, String message) {
++      public Notification {
++         delay = delay != 0L ? delay : period;
++      }
+    }
+ 
+    private static class NotificationTask extends TimerTask {
+diff --git a/net/minecraft/client/gui/components/ChatComponent.java b/net/minecraft/client/gui/components/ChatComponent.java
+index bd48496..fb1be63 100644
+--- a/net/minecraft/client/gui/components/ChatComponent.java
++++ b/net/minecraft/client/gui/components/ChatComponent.java
+@@ -446,7 +446,7 @@ public class ChatComponent {
+    }
+ 
+    public void openScreen(final ChatComponent.ChatMethod chatMethod, final ChatScreen.ChatConstructor<?> chat) {
+-      this.minecraft.gui.setScreen(this.createScreen(chatMethod, (ChatScreen.ChatConstructor<Screen>)chat));
++      this.minecraft.gui.setScreen(this.createScreen(chatMethod, chat));
+    }
+ 
+    public void preserveCurrentChatScreen() {
+diff --git a/net/minecraft/client/gui/screens/PresetFlatWorldScreen.java b/net/minecraft/client/gui/screens/PresetFlatWorldScreen.java
+index b3d0e8c..aed05cc 100644
+--- a/net/minecraft/client/gui/screens/PresetFlatWorldScreen.java
++++ b/net/minecraft/client/gui/screens/PresetFlatWorldScreen.java
+@@ -281,7 +281,7 @@ public class PresetFlatWorldScreen extends Screen {
+          public Entry(final Holder<FlatLevelGeneratorPreset> preset) {
+             this.preset = preset.value();
+             this.name = preset.unwrapKey()
+-               .map(key -> Component.translatable(key.identifier().toLanguageKey("flat_world_preset")))
++               .<Component>map(key -> Component.translatable(key.identifier().toLanguageKey("flat_world_preset")))
+                .orElse(PresetFlatWorldScreen.UNKNOWN_PRESET);
+          }
+ 
+diff --git a/net/minecraft/client/gui/screens/inventory/BookViewScreen.java b/net/minecraft/client/gui/screens/inventory/BookViewScreen.java
+index 17334ea..061b85d 100644
+--- a/net/minecraft/client/gui/screens/inventory/BookViewScreen.java
++++ b/net/minecraft/client/gui/screens/inventory/BookViewScreen.java
+@@ -274,7 +274,7 @@ public class BookViewScreen extends Screen {
+          }
+ 
+          WritableBookContent writableContent = itemStack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+-         return writableContent != null ? new BookViewScreen.BookAccess(writableContent.getPages(filterEnabled).map(Component::literal).toList()) : null;
++         return writableContent != null ? new BookViewScreen.BookAccess(writableContent.getPages(filterEnabled).<Component>map(Component::literal).toList()) : null;
+       }
+    }
+ }
+diff --git a/net/minecraft/client/gui/screens/worldselection/WorldCreationUiState.java b/net/minecraft/client/gui/screens/worldselection/WorldCreationUiState.java
+index f456860..29b52da 100644
+--- a/net/minecraft/client/gui/screens/worldselection/WorldCreationUiState.java
++++ b/net/minecraft/client/gui/screens/worldselection/WorldCreationUiState.java
+@@ -315,7 +315,7 @@ public class WorldCreationUiState {
+       public Component describePreset() {
+          return Optional.ofNullable(this.preset)
+             .flatMap(Holder::unwrapKey)
+-            .map(key -> Component.translatable(key.identifier().toLanguageKey("generator")))
++            .<Component>map(key -> Component.translatable(key.identifier().toLanguageKey("generator")))
+             .orElse(CUSTOM_WORLD_DESCRIPTION);
+       }
+ 
+diff --git a/net/minecraft/client/renderer/LevelEventHandler.java b/net/minecraft/client/renderer/LevelEventHandler.java
+index f4da377..ae3d669 100644
+--- a/net/minecraft/client/renderer/LevelEventHandler.java
++++ b/net/minecraft/client/renderer/LevelEventHandler.java
+@@ -633,10 +633,10 @@ public class LevelEventHandler {
+          float velocityX = (random.nextFloat() - 0.5F) * 0.2F;
+          float velocityY = (random.nextFloat() - 0.5F) * 0.2F;
+          float velocityZ = (random.nextFloat() - 0.5F) * 0.2F;
+-         double x = Mth.lerp(randomDistance, toPos.getX(), pos.getX()) + (random.nextDouble() - 0.5) + 0.5;
+-         double y = Mth.lerp(randomDistance, toPos.getY(), pos.getY()) + random.nextDouble() - 0.5;
+-         double z = Mth.lerp(randomDistance, toPos.getZ(), pos.getZ()) + (random.nextDouble() - 0.5) + 0.5;
+-         this.level.addParticle(ParticleTypes.PORTAL, x, y, z, velocityX, velocityY, velocityZ);
++         double particleX = Mth.lerp(randomDistance, toPos.getX(), pos.getX()) + (random.nextDouble() - 0.5) + 0.5;
++         double particleY = Mth.lerp(randomDistance, toPos.getY(), pos.getY()) + random.nextDouble() - 0.5;
++         double particleZ = Mth.lerp(randomDistance, toPos.getZ(), pos.getZ()) + (random.nextDouble() - 0.5) + 0.5;
++         this.level.addParticle(ParticleTypes.PORTAL, particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+       }
+    }
+ 
+diff --git a/net/minecraft/client/renderer/block/dispatch/VariantSelector.java b/net/minecraft/client/renderer/block/dispatch/VariantSelector.java
+index a02097c..0215d5c 100644
+--- a/net/minecraft/client/renderer/block/dispatch/VariantSelector.java
++++ b/net/minecraft/client/renderer/block/dispatch/VariantSelector.java
+@@ -26,7 +26,7 @@ public class VariantSelector {
+             Property<?> property = stateDefinition.getProperty(propertyName);
+             if (property != null && iterator.hasNext()) {
+                String propertyValue = iterator.next();
+-               Comparable<?> value = getValueHelper((Property<Comparable<?>>)property, propertyValue);
++               Comparable<?> value = getValueHelper(property, propertyValue);
+                if (value == null) {
+                   throw new RuntimeException(
+                      "Unknown value: '" + propertyValue + "' for blockstate property: '" + propertyName + "' " + property.getPossibleValues()
+diff --git a/net/minecraft/client/renderer/blockentity/BeaconRenderer.java b/net/minecraft/client/renderer/blockentity/BeaconRenderer.java
+index b68afc85a4..4a85d83a38 100644
+--- a/net/minecraft/client/renderer/blockentity/BeaconRenderer.java
++++ b/net/minecraft/client/renderer/blockentity/BeaconRenderer.java
+@@ -102,40 +102,44 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements
+       float texVOff = Mth.frac(scroll * 0.2F - Mth.floor(scroll * 0.1F));
+       poseStack.pushPose();
+       poseStack.rotateDegrees(Axis.YP, animationTime * 2.25F - 45.0F);
+-      float wnx = 0.0F;
+-      float wnz = solidBeamRadius;
+-      float enx = solidBeamRadius;
+-      float enz = 0.0F;
+-      float wsx = -solidBeamRadius;
+-      float wsz = 0.0F;
+-      float esx = 0.0F;
+-      float esz = -solidBeamRadius;
+-      float uu1 = 0.0F;
+-      float uu2 = 1.0F;
+-      float vv2 = -1.0F + texVOff;
+-      float vv1 = height * scale * (0.5F / solidBeamRadius) + vv2;
++      final float solidWnx = 0.0F;
++      float solidWnz = solidBeamRadius;
++      float solidEnx = solidBeamRadius;
++      final float solidEnz = 0.0F;
++      float solidWsx = -solidBeamRadius;
++      final float solidWsz = 0.0F;
++      final float solidEsx = 0.0F;
++      float solidEsz = -solidBeamRadius;
++      final float solidUu1 = 0.0F;
++      final float solidUu2 = 1.0F;
++      float solidVv2 = -1.0F + texVOff;
++      float solidVv1 = height * scale * (0.5F / solidBeamRadius) + solidVv2;
+       submitNodeCollector.submitCustomGeometry(
+          poseStack,
+          RenderTypes.beaconBeam(beamLocation, false),
+-         (pose, buffer) -> renderPart(pose, buffer, color, beamStart, beamEnd, 0.0F, wnz, enx, 0.0F, wsx, 0.0F, 0.0F, esz, 0.0F, 1.0F, vv1, vv2)
++         (pose, buffer) -> renderPart(
++            pose, buffer, color, beamStart, beamEnd, solidWnx, solidWnz, solidEnx, solidEnz, solidWsx, solidWsz, solidEsx, solidEsz, solidUu1, solidUu2, solidVv1, solidVv2
++         )
+       );
+       poseStack.popPose();
+-      wnx = -beamGlowRadius;
+-      wnz = -beamGlowRadius;
+-      enx = beamGlowRadius;
+-      enz = -beamGlowRadius;
+-      wsx = -beamGlowRadius;
+-      wsz = beamGlowRadius;
+-      esx = beamGlowRadius;
+-      esz = beamGlowRadius;
+-      uu1 = 0.0F;
+-      uu2 = 1.0F;
+-      vv2 = -1.0F + texVOff;
+-      vv1 = height * scale + vv2;
++      float glowWnx = -beamGlowRadius;
++      float glowWnz = -beamGlowRadius;
++      float glowEnx = beamGlowRadius;
++      float glowEnz = -beamGlowRadius;
++      float glowWsx = -beamGlowRadius;
++      float glowWsz = beamGlowRadius;
++      float glowEsx = beamGlowRadius;
++      float glowEsz = beamGlowRadius;
++      final float glowUu1 = 0.0F;
++      final float glowUu2 = 1.0F;
++      float glowVv2 = -1.0F + texVOff;
++      float glowVv1 = height * scale + glowVv2;
+       submitNodeCollector.submitCustomGeometry(
+          poseStack,
+          RenderTypes.beaconBeam(beamLocation, true),
+-         (pose, buffer) -> renderPart(pose, buffer, ARGB.color(32, color), beamStart, beamEnd, wnx, wnz, enx, enz, wsx, wsz, esx, esz, 0.0F, 1.0F, vv1, vv2)
++         (pose, buffer) -> renderPart(
++            pose, buffer, ARGB.color(32, color), beamStart, beamEnd, glowWnx, glowWnz, glowEnx, glowEnz, glowWsx, glowWsz, glowEsx, glowEsz, glowUu1, glowUu2, glowVv1, glowVv2
++         )
+       );
+       poseStack.popPose();
+    }
+diff --git a/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java b/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java
+index 54a863b..22cdb62 100644
+--- a/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java
++++ b/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java
+@@ -10,6 +10,7 @@ import net.minecraft.gizmos.GizmoStyle;
+ import net.minecraft.gizmos.Gizmos;
+ import net.minecraft.gizmos.TextGizmo;
+ import net.minecraft.util.ARGB;
++import net.minecraft.util.Mth;
+ import net.minecraft.util.debug.DebugValueAccess;
+ import net.minecraft.world.attribute.EnvironmentAttribute;
+ import net.minecraft.world.attribute.SpatialAttributeInterpolator;
+@@ -110,85 +111,17 @@ public class EnvironmentAttributeDebugRenderer implements DebugRenderer.SimpleDe
+    }
+ 
+    private static int colorFromValue(final Object value) {
+-      // $VF: Couldn't be decompiled
+-      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+-      // java.lang.RuntimeException: invalid constant type: Ljava/lang/Object; with value 4
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.exps.ConstExprent.toJava(ConstExprent.java:364)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.exps.SwitchExprent.toJava(SwitchExprent.java:105)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.ExprProcessor.getCastedExprent(ExprProcessor.java:1054)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.exps.ExitExprent.toJava(ExitExprent.java:85)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.ExprProcessor.listToJava(ExprProcessor.java:925)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.stats.BasicBlockStatement.toJava(BasicBlockStatement.java:87)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.ExprProcessor.jmpWrapper(ExprProcessor.java:860)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.stats.SequenceStatement.toJava(SequenceStatement.java:107)
+-      //   at org.jetbrains.java.decompiler.modules.decompiler.stats.RootStatement.toJava(RootStatement.java:36)
+-      //   at org.jetbrains.java.decompiler.main.ClassWriter.writeMethod(ClassWriter.java:1351)
+-      //
+-      // Bytecode:
+-      // 00: aload 0
+-      // 01: dup
+-      // 02: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
+-      // 05: pop
+-      // 06: astore 1
+-      // 07: bipush 0
+-      // 08: istore 2
+-      // 09: aload 1
+-      // 0a: iload 2
+-      // 0b: invokedynamic typeSwitch (Ljava/lang/Object;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ org/joml/Vector3fc, org/joml/Vector4fc, java/lang/Boolean, java/lang/Number, java/util/List ]
+-      // 10: tableswitch 119 0 4 36 48 62 88 88
+-      // 34: aload 1
+-      // 35: checkcast org/joml/Vector3fc
+-      // 38: astore 3
+-      // 39: aload 3
+-      // 3a: invokestatic net/minecraft/util/ARGB.colorFromVector3f (Lorg/joml/Vector3fc;)I
+-      // 3d: goto ac
+-      // 40: aload 1
+-      // 41: checkcast org/joml/Vector4fc
+-      // 44: astore 4
+-      // 46: aload 4
+-      // 48: invokestatic net/minecraft/util/ARGB.colorFromVector4f (Lorg/joml/Vector4fc;)I
+-      // 4b: goto ac
+-      // 4e: aload 1
+-      // 4f: checkcast java/lang/Boolean
+-      // 52: astore 5
+-      // 54: aload 5
+-      // 56: invokevirtual java/lang/Boolean.booleanValue ()Z
+-      // 59: ifeq 62
+-      // 5c: ldc_w -16711936
+-      // 5f: goto ac
+-      // 62: ldc_w -65536
+-      // 65: goto ac
+-      // 68: aload 1
+-      // 69: instanceof java/lang/Number
+-      // 6c: ifeq 72
+-      // 6f: goto 81
+-      // 72: aload 1
+-      // 73: instanceof java/util/List
+-      // 76: ifeq 7c
+-      // 79: goto 81
+-      // 7c: bipush 5
+-      // 7d: istore 2
+-      // 7e: goto 09
+-      // 81: ldc_w -8355712
+-      // 84: goto ac
+-      // 87: aload 0
+-      // 88: invokestatic java/lang/String.valueOf (Ljava/lang/Object;)Ljava/lang/String;
+-      // 8b: invokevirtual java/lang/String.hashCode ()I
+-      // 8e: istore 6
+-      // 90: iload 6
+-      // 92: ldc_w 65535
+-      // 95: iand
+-      // 96: i2f
+-      // 97: ldc_w 65535.0
+-      // 9a: fdiv
+-      // 9b: fstore 7
+-      // 9d: fload 7
+-      // 9f: ldc_w 0.65
+-      // a2: fconst_1
+-      // a3: sipush 255
+-      // a6: invokestatic net/minecraft/util/Mth.hsvToArgb (FFFI)I
+-      // a9: goto ac
+-      // ac: ireturn
++      return switch (value) {
++         case Vector3fc rgb -> ARGB.colorFromVector3f(rgb);
++         case Vector4fc argb -> ARGB.colorFromVector4f(argb);
++         case Boolean enabled -> enabled ? -16711936 : -65536;
++         case Number _, List<?> _ -> -8355712;
++         default -> {
++            int hash = String.valueOf(value).hashCode();
++            float hue = (hash & 65535) / 65535.0F;
++            yield Mth.hsvToArgb(hue, 0.65F, 1.0F, 255);
++         }
++      };
+    }
+ 
+    private record HeatmapSample(BlockPos pos, int color) {
+diff --git a/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java b/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
+index ac67f80..0369d36 100644
+--- a/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
++++ b/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
+@@ -91,8 +91,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
+ 
+    public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(final T entity) {
+       return switch (entity) {
+-         case AbstractClientPlayer player -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.playerRenderers, (T)player);
+-         case ClientMannequin mannequin -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.mannequinRenderers, (T)mannequin);
++         case AbstractClientPlayer player -> (EntityRenderer) this.getAvatarRenderer(this.playerRenderers, player);
++         case ClientMannequin mannequin -> (EntityRenderer) this.getAvatarRenderer(this.mannequinRenderers, mannequin);
+          default -> (EntityRenderer)this.renderers.get(entity.getType());
+       };
+    }
+@@ -110,7 +110,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
+ 
+    public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(final S entityRenderState) {
+       return entityRenderState instanceof AvatarRenderState avatarRenderState
+-         ? this.getRenderer(avatarRenderState)
++         ? (EntityRenderer) this.getRenderer(avatarRenderState)
+          : (EntityRenderer)this.renderers.get(entityRenderState.entityType);
+    }
+ 
+diff --git a/net/minecraft/client/renderer/feature/ModelFeatureRenderer.java b/net/minecraft/client/renderer/feature/ModelFeatureRenderer.java
+index 01af853..49e99eb 100644
+--- a/net/minecraft/client/renderer/feature/ModelFeatureRenderer.java
++++ b/net/minecraft/client/renderer/feature/ModelFeatureRenderer.java
+@@ -62,7 +62,7 @@ public class ModelFeatureRenderer extends RenderTypeFeatureRenderer<ModelFeature
+ 
+       @Override
+       public FeatureRendererType<ModelFeatureRenderer.Submit<S>> featureType() {
+-         return (FeatureRendererType<ModelFeatureRenderer.Submit<S>>)ModelFeatureRenderer.TYPE;
++         return (FeatureRendererType<ModelFeatureRenderer.Submit<S>>)(FeatureRendererType<?>)ModelFeatureRenderer.TYPE;
+       }
+    }
+ }
+diff --git a/net/minecraft/client/renderer/item/ConditionalItemModel.java b/net/minecraft/client/renderer/item/ConditionalItemModel.java
+index 6438af5..6dfc66a 100644
+--- a/net/minecraft/client/renderer/item/ConditionalItemModel.java
++++ b/net/minecraft/client/renderer/item/ConditionalItemModel.java
+@@ -83,7 +83,7 @@ public class ConditionalItemModel implements ItemModel {
+       private static <T extends ConditionalItemModelProperty> T swapContext(
+          final T originalProperty, final RegistryContextSwapper contextSwapper, final ClientLevel context
+       ) {
+-         return (T)contextSwapper.swapTo(originalProperty.type().codec(), originalProperty, context.registryAccess()).result().orElse(originalProperty);
++         return (T)contextSwapper.swapTo((com.mojang.serialization.Codec<T>) originalProperty.type().codec(), originalProperty, context.registryAccess()).result().orElse(originalProperty);
+       }
+ 
+       @Override
+diff --git a/net/minecraft/client/resources/model/ModelBakery.java b/net/minecraft/client/resources/model/ModelBakery.java
+index ea9227a..19daf9a 100644
+--- a/net/minecraft/client/resources/model/ModelBakery.java
++++ b/net/minecraft/client/resources/model/ModelBakery.java
+@@ -251,7 +251,7 @@ public class ModelBakery {
+ 
+       @Override
+       public <T> T compute(final ModelBaker.SharedOperationKey<T> key) {
+-         return (T)this.operationCache.computeIfAbsent(key, this.cacheComputeFunction);
++         return (T)this.operationCache.computeIfAbsent((ModelBaker.SharedOperationKey<Object>)(ModelBaker.SharedOperationKey<?>)key, this.cacheComputeFunction);
+       }
+    }
+ }
+diff --git a/net/minecraft/client/resources/palette/PalettedTextureManager.java b/net/minecraft/client/resources/palette/PalettedTextureManager.java
+index 8efa538..e03917e 100644
+--- a/net/minecraft/client/resources/palette/PalettedTextureManager.java
++++ b/net/minecraft/client/resources/palette/PalettedTextureManager.java
+@@ -54,7 +54,7 @@ public class PalettedTextureManager implements PreparableReloadListener, AutoClo
+       this.baseTextureCache = CacheBuilder.newBuilder()
+          .expireAfterAccess(Duration.ofMinutes(5L))
+          .maximumSize(64L)
+-         .removalListener(notification -> ((Optional)notification.getValue()).ifPresent(PalettedTextureManager.BaseTexture::close))
++         .removalListener(notification -> ((Optional<PalettedTextureManager.BaseTexture>) notification.getValue()).ifPresent(PalettedTextureManager.BaseTexture::close))
+          .build(new CacheLoader<Identifier, Optional<PalettedTextureManager.BaseTexture>>() {
+             public Optional<PalettedTextureManager.BaseTexture> load(final Identifier id) {
+                return Optional.ofNullable(PalettedTextureManager.loadBaseTexture(id, resourceManager));
+diff --git a/net/minecraft/commands/ParseBox.java b/net/minecraft/commands/ParseBox.java
+index 60ff864..8c4f75c 100644
+--- a/net/minecraft/commands/ParseBox.java
++++ b/net/minecraft/commands/ParseBox.java
+@@ -91,7 +91,7 @@ public class ParseBox extends CommandBox<ParseContext> {
+       public ContextChain<CommandSourceStack> unpack() throws CommandSyntaxException {
+          Commands.validateParseResults(this.parseResults);
+          CommandContext<ParseContext> parsedContext = this.parseResults.getContext().build(this.commandString);
+-         CommandContext<CommandSourceStack> originalTypeContext = parsedContext;
++         CommandContext<CommandSourceStack> originalTypeContext = (CommandContext<CommandSourceStack>)(CommandContext<?>)parsedContext;
+          return ContextChain.tryFlatten(originalTypeContext)
+             .orElseThrow(() -> CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(this.parseResults.getReader()));
+       }
+diff --git a/net/minecraft/commands/arguments/SerializableArgument.java b/net/minecraft/commands/arguments/SerializableArgument.java
+index 1cc0ef1..1c59700 100644
+--- a/net/minecraft/commands/arguments/SerializableArgument.java
++++ b/net/minecraft/commands/arguments/SerializableArgument.java
+@@ -61,7 +61,7 @@ public interface SerializableArgument<T> {
+       default <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+          if (context.getSource() instanceof SuggestionContext) {
+             try {
+-               return this.argument().listSuggestions(context, builder);
++               return this.argument().listSuggestions((CommandContext<? extends SuggestionContext>)context, builder);
+             } catch (CommandSyntaxException e) {
+                return Suggestions.empty();
+             }
+diff --git a/net/minecraft/commands/execution/tasks/BuildContexts.java b/net/minecraft/commands/execution/tasks/BuildContexts.java
+index eb205c8..26d9e82 100644
+--- a/net/minecraft/commands/execution/tasks/BuildContexts.java
++++ b/net/minecraft/commands/execution/tasks/BuildContexts.java
+@@ -56,8 +56,8 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
+                }
+ 
+                RedirectModifier<T> modifier = contextToRun.getRedirectModifier();
+-               if (modifier instanceof CustomModifierExecutor<T> customModifierExecutor) {
+-                  customModifierExecutor.apply(originalSource, currentSources, currentStage, modifiers, ExecutionControl.create(context, frame));
++               if ((Object) modifier instanceof CustomModifierExecutor<?> rawModifierExecutor) {
++                  ((CustomModifierExecutor<T>) rawModifierExecutor).apply(originalSource, currentSources, currentStage, modifiers, ExecutionControl.create(context, frame));
+                   return;
+                }
+ 
+@@ -95,15 +95,15 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
+ 
+       if (currentSources.isEmpty()) {
+          if (modifiers.isReturn()) {
+-            context.queueNext(new CommandQueueEntry<>(frame, FallthroughTask.instance()));
++            context.queueNext(new CommandQueueEntry<T>(frame, FallthroughTask.<T>instance()));
+          }
+       } else {
+          CommandContext<T> executeContext = currentStage.getTopContext();
+-         if (executeContext.getCommand() instanceof CustomCommandExecutor<T> customCommandExecutor) {
++         if ((Object) executeContext.getCommand() instanceof CustomCommandExecutor<?> rawCommandExecutor) {
+             ExecutionControl<T> executionControl = ExecutionControl.create(context, frame);
+ 
+             for (T executionSource : currentSources) {
+-               customCommandExecutor.run(executionSource, currentStage, modifiers, executionControl);
++               ((CustomCommandExecutor<T>) rawCommandExecutor).run(executionSource, currentStage, modifiers, executionControl);
+             }
+          } else {
+             if (modifiers.isReturn()) {
+diff --git a/net/minecraft/commands/suggestions/CustomSuggestion.java b/net/minecraft/commands/suggestions/CustomSuggestion.java
+index c9f0195..ea47099 100644
+--- a/net/minecraft/commands/suggestions/CustomSuggestion.java
++++ b/net/minecraft/commands/suggestions/CustomSuggestion.java
+@@ -32,7 +32,7 @@ public sealed interface CustomSuggestion permits SerializableCustomSuggestion, S
+       @Override
+       public CompletableFuture<Suggestions> getSuggestions(final CommandContext<T> context, final SuggestionsBuilder builder) throws CommandSyntaxException {
+          if (context.getSource() instanceof SuggestionContext) {
+-            return this.suggestion.generate(context, builder);
++            return this.suggestion.generate((CommandContext<? extends SuggestionContext>)context, builder);
+          } else {
+             throw new UnsupportedOperationException("Invalid context: " + context.getSource());
+          }
+diff --git a/net/minecraft/core/HolderGetter.java b/net/minecraft/core/HolderGetter.java
+index 8c676a4..85f5124 100644
+--- a/net/minecraft/core/HolderGetter.java
++++ b/net/minecraft/core/HolderGetter.java
+@@ -27,7 +27,7 @@ public interface HolderGetter<T> extends HolderOwner<T> {
+    }
+ 
+    default Iterable<Holder<T>> getTagOrEmpty(final TagKey<T> id) {
+-      return DataFixUtils.orElse(this.get(id), List.<T>of());
++      return DataFixUtils.orElse(this.get(id), List.<Holder<T>>of());
+    }
+ 
+    interface Provider {
+diff --git a/net/minecraft/core/component/DataComponentPatch.java b/net/minecraft/core/component/DataComponentPatch.java
+index 9c7b88c4be..be3d296dd7 100644
+--- a/net/minecraft/core/component/DataComponentPatch.java
++++ b/net/minecraft/core/component/DataComponentPatch.java
+@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
+ 
+ public final class DataComponentPatch {
+    public static final DataComponentPatch EMPTY = new DataComponentPatch(Reference2ObjectMaps.emptyMap());
+-   public static final Codec<DataComponentPatch> CODEC = Codec.dispatchedMap(DataComponentPatch.PatchKey.CODEC, DataComponentPatch.PatchKey::valueCodec)
++   public static final Codec<DataComponentPatch> CODEC = Codec.<DataComponentPatch.PatchKey, Object>dispatchedMap(DataComponentPatch.PatchKey.CODEC, key -> (Codec<Object>) key.valueCodec())
+       .xmap(data -> {
+          if (data.isEmpty()) {
+             return EMPTY;
+@@ -147,7 +147,7 @@ public final class DataComponentPatch {
+       return getFromPatchAndPrototype(this.map, prototype, type);
+    }
+ 
+-   static <T> T getFromPatchAndPrototype(
++   static <T> @Nullable T getFromPatchAndPrototype(
+       final Reference2ObjectMap<DataComponentType<?>, Object> patch, final DataComponentGetter prototype, final DataComponentType<? extends T> type
+    ) {
+       Object value = patch.get(type);
+diff --git a/net/minecraft/core/component/DataComponentType.java b/net/minecraft/core/component/DataComponentType.java
+index 376485e..919e1f6 100644
+--- a/net/minecraft/core/component/DataComponentType.java
++++ b/net/minecraft/core/component/DataComponentType.java
+@@ -110,7 +110,7 @@ public interface DataComponentType<T> {
+ 
+          @Override
+          public String toString() {
+-            return Util.getRegisteredName((Registry<DataComponentType.Builder.SimpleType<T>>)BuiltInRegistries.DATA_COMPONENT_TYPE, this);
++            return Util.getRegisteredName(BuiltInRegistries.DATA_COMPONENT_TYPE, this);
+          }
+       }
+    }
+diff --git a/net/minecraft/core/component/TypedDataComponent.java b/net/minecraft/core/component/TypedDataComponent.java
+index 30b8265..12df40f 100644
+--- a/net/minecraft/core/component/TypedDataComponent.java
++++ b/net/minecraft/core/component/TypedDataComponent.java
+@@ -11,7 +11,7 @@ public record TypedDataComponent<T>(DataComponentType<T> type, T value) {
+    public static final StreamCodec<RegistryFriendlyByteBuf, TypedDataComponent<?>> STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, TypedDataComponent<?>>() {
+       public TypedDataComponent<?> decode(final RegistryFriendlyByteBuf input) {
+          DataComponentType<?> type = DataComponentType.STREAM_CODEC.decode(input);
+-         return decodeTyped(input, (DataComponentType<T>)type);
++         return decodeTyped(input, type);
+       }
+ 
+       private static <T> TypedDataComponent<T> decodeTyped(final RegistryFriendlyByteBuf input, final DataComponentType<T> type) {
+@@ -19,7 +19,7 @@ public record TypedDataComponent<T>(DataComponentType<T> type, T value) {
+       }
+ 
+       public void encode(final RegistryFriendlyByteBuf output, final TypedDataComponent<?> value) {
+-         encodeCap(output, (TypedDataComponent<T>)value);
++         encodeCap(output, value);
+       }
+ 
+       private static <T> void encodeCap(final RegistryFriendlyByteBuf output, final TypedDataComponent<T> component) {
+diff --git a/net/minecraft/core/component/predicates/DataComponentPredicate.java b/net/minecraft/core/component/predicates/DataComponentPredicate.java
+index 58e5db6..8fcc33f 100644
+--- a/net/minecraft/core/component/predicates/DataComponentPredicate.java
++++ b/net/minecraft/core/component/predicates/DataComponentPredicate.java
+@@ -26,7 +26,7 @@ public interface DataComponentPredicate {
+       )
+       .map(
+          singles -> singles.stream().collect(Collectors.toMap(DataComponentPredicate.Single::type, DataComponentPredicate.Single::predicate)),
+-         map -> map.entrySet().stream().map(DataComponentPredicate.Single::fromEntry).toList()
++         map -> map.entrySet().stream().<DataComponentPredicate.Single<?>>map(DataComponentPredicate.Single::fromEntry).toList()
+       );
+ 
+    static MapCodec<DataComponentPredicate.Single<?>> singleCodec(final String name) {
+diff --git a/net/minecraft/core/registries/BuiltinRegistryBuilder.java b/net/minecraft/core/registries/BuiltinRegistryBuilder.java
+index 799f38d..cead9e1 100644
+--- a/net/minecraft/core/registries/BuiltinRegistryBuilder.java
++++ b/net/minecraft/core/registries/BuiltinRegistryBuilder.java
+@@ -50,7 +50,7 @@ public class BuiltinRegistryBuilder {
+    ) {
+       Bootstrap.checkBootstrapCalled(() -> "registry " + name.identifier());
+       this.loaders.add(() -> loader.run(registry));
+-      this.registry.register((ResourceKey<WritableRegistry<?>>)name, registry, RegistrationInfo.BUILT_IN);
++      this.registry.register((ResourceKey<WritableRegistry<?>>)(ResourceKey<?>)name, registry, RegistrationInfo.BUILT_IN);
+       return registry;
+    }
+ 
+diff --git a/net/minecraft/core/registries/codec/HolderSetCodec.java b/net/minecraft/core/registries/codec/HolderSetCodec.java
+index 1592794..afc5425 100644
+--- a/net/minecraft/core/registries/codec/HolderSetCodec.java
++++ b/net/minecraft/core/registries/codec/HolderSetCodec.java
+@@ -64,7 +64,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
+ 
+    private static <E> DataResult<HolderSet<E>> lookupTag(final HolderGetter<E> registry, final TagKey<E> key) {
+       return registry.get(key)
+-         .map(DataResult::success)
++         .<DataResult<HolderSet<E>>>map(DataResult::success)
+          .orElseGet(() -> DataResult.error(() -> "Missing tag: '" + key.location() + "' in '" + key.registry().identifier() + "'"));
+    }
+ 
+@@ -74,7 +74,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
+          if (!maybeOwner.isPresent()) {
+             return DataResult.error(() -> "Registry " + this.registryKey.identifier() + " is not available in this context");
+          } else {
+-            return !named.canSerializeIn((HolderOwner<T>)maybeOwner.get())
++            return !named.canSerializeIn(maybeOwner.get())
+                ? DataResult.error(() -> "HolderSet " + named + " is not valid in current registry set")
+                : this.tagKeyOrValuesCodec.encode(Either.left(named.key()), ops, prefix);
+          }
+diff --git a/net/minecraft/data/info/RegistryDumpReport.java b/net/minecraft/data/info/RegistryDumpReport.java
+index 1f99b39..432452f 100644
+--- a/net/minecraft/data/info/RegistryDumpReport.java
++++ b/net/minecraft/data/info/RegistryDumpReport.java
+@@ -34,7 +34,7 @@ public class RegistryDumpReport implements DataProvider {
+          result.addProperty("default", defaultKey.toString());
+       }
+ 
+-      int registryId = BuiltInRegistries.REGISTRY.getId(registry);
++      int registryId = ((Registry<Registry<?>>) BuiltInRegistries.REGISTRY).getId(registry);
+       result.addProperty("protocol_id", registryId);
+       JsonObject entries = new JsonObject();
+       registry.listElements().forEach(holder -> {
+diff --git a/net/minecraft/locale/Language.java b/net/minecraft/locale/Language.java
+index f2741eb..6164de8 100644
+--- a/net/minecraft/locale/Language.java
++++ b/net/minecraft/locale/Language.java
+@@ -59,7 +59,7 @@ public abstract class Language {
+          @Override
+          public FormattedCharSequence getVisualOrder(final FormattedText logicalOrderText) {
+             return outputx -> logicalOrderText.visit(
+-                  (style, contents) -> StringDecomposer.iterateFormatted(contents, style, output) ? Optional.empty() : FormattedText.STOP_ITERATION,
++                  (style, contents) -> StringDecomposer.iterateFormatted(contents, style, outputx) ? Optional.empty() : FormattedText.STOP_ITERATION,
+                   Unit.INSTANCE,
+                   Style.EMPTY
+                )
+diff --git a/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java b/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
+index b8fb10b..a7a174b 100644
+--- a/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
++++ b/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
+@@ -34,7 +34,7 @@ public interface CustomPacketPayload {
+ 
+          private <T extends CustomPacketPayload> void writeCap(final B output, final CustomPacketPayload.Type<T> type, final CustomPacketPayload payload) {
+             output.writeIdentifier(type.id());
+-            StreamCodec<B, T> codec = this.findCodec(type.id);
++            StreamCodec<B, T> codec = (StreamCodec<B, T>) this.findCodec(type.id);
+             codec.encode(output, (T)payload);
+          }
+ 
+diff --git a/net/minecraft/network/protocol/game/ClientboundGameRuleValuesPacket.java b/net/minecraft/network/protocol/game/ClientboundGameRuleValuesPacket.java
+index 723707c..d3c3cdf 100644
+--- a/net/minecraft/network/protocol/game/ClientboundGameRuleValuesPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundGameRuleValuesPacket.java
+@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.level.gamerules.GameRule;
+ 
+ public record ClientboundGameRuleValuesPacket(Map<ResourceKey<GameRule<?>>, String> values) implements Packet<ClientGamePacketListener> {
+-   public static final StreamCodec<FriendlyByteBuf, ClientboundGameRuleValuesPacket> STREAM_CODEC = ByteBufCodecs.map(
++   public static final StreamCodec<FriendlyByteBuf, ClientboundGameRuleValuesPacket> STREAM_CODEC = ByteBufCodecs.<FriendlyByteBuf, ResourceKey<GameRule<?>>, String, Map<ResourceKey<GameRule<?>>, String>>map(
+          HashMap::new, ResourceKey.streamCodec(Registries.GAME_RULE), ByteBufCodecs.STRING_UTF8
+       )
+       .map(ClientboundGameRuleValuesPacket::new, ClientboundGameRuleValuesPacket::values);
+diff --git a/net/minecraft/network/protocol/game/VecDeltaCodec.java b/net/minecraft/network/protocol/game/VecDeltaCodec.java
+index 7507804..f527bee 100644
+--- a/net/minecraft/network/protocol/game/VecDeltaCodec.java
++++ b/net/minecraft/network/protocol/game/VecDeltaCodec.java
+@@ -1,7 +1,6 @@
+ package net.minecraft.network.protocol.game;
+ 
+ import com.google.common.annotations.VisibleForTesting;
+-import java.lang.runtime.SwitchBootstraps;
+ import java.util.List;
+ import net.minecraft.world.entity.PositionPath;
+ import net.minecraft.world.entity.PositionStep;
+@@ -42,69 +41,10 @@ public class VecDeltaCodec {
+    }
+ 
+    public @Nullable VecDelta tryEncode(final PositionPath position) {
+-      PositionPath var2 = position;
+-      byte var3 = 0;
+-
+-      while (true) {
+-         VecDelta var21;
+-         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+-            case 0:
+-               PositionPath.Linear var4 = (PositionPath.Linear)var2;
+-               PositionPath.Linear var22 = var4;
+-
+-               try {
+-                  var23 = var22.endPosition();
+-               } catch (Throwable var11) {
+-                  throw new MatchException(var11.toString(), var11);
+-               }
+-
+-               Vec3 var15 = var23;
+-               Vec3 pos = var15;
+-               var21 = this.tryEncode(pos);
+-               break;
+-            case 1:
+-               PositionPath.Stepped var6 = (PositionPath.Stepped)var2;
+-               PositionPath.Stepped var10000 = var6;
+-
+-               try {
+-                  var10000.endPosition();
+-               } catch (Throwable var14) {
+-                  throw new MatchException(var14.toString(), var14);
+-               }
+-
+-               PositionPath.Stepped var17 = var6;
+-
+-               try {
+-                  var18 = var17.steps();
+-               } catch (Throwable var13) {
+-                  throw new MatchException(var13.toString(), var13);
+-               }
+-
+-               List var9 = var18;
+-               List<PositionStep> steps = var9;
+-               PositionPath.Stepped var19 = var6;
+-
+-               try {
+-                  var20 = var19.startImmediately();
+-               } catch (Throwable var12) {
+-                  throw new MatchException(var12.toString(), var12);
+-               }
+-
+-               boolean var16 = var20;
+-               if (false) {
+-                  var3 = 2;
+-                  continue;
+-               }
+-
+-               boolean startImmediately = var16;
+-               var21 = VecDelta.Stepped.tryEncode(this, steps, startImmediately);
+-               break;
+-            default:
+-               throw new MatchException(null, null);
+-         }
+-
+-         return var21;
+-      }
++      return switch (position) {
++         case PositionPath.Linear(Vec3 pos) -> this.tryEncode(pos);
++         case PositionPath.Stepped(Vec3 _, List<PositionStep> steps, boolean startImmediately) -> VecDelta.Stepped.tryEncode(this, steps, startImmediately);
++      };
+    }
+ 
+    public @Nullable VecDelta tryEncode(final Vec3 pos) {
+diff --git a/net/minecraft/network/syncher/EntityDataSerializers.java b/net/minecraft/network/syncher/EntityDataSerializers.java
+index b058504..66f16df 100644
+--- a/net/minecraft/network/syncher/EntityDataSerializers.java
++++ b/net/minecraft/network/syncher/EntityDataSerializers.java
+@@ -98,7 +98,7 @@ public class EntityDataSerializers {
+    );
+    public static final EntityDataSerializer<Direction> DIRECTION = EntityDataSerializer.forValueType(Direction.STREAM_CODEC);
+    public static final EntityDataSerializer<Optional<EntityReference<LivingEntity>>> OPTIONAL_LIVING_ENTITY_REFERENCE = EntityDataSerializer.forValueType(
+-      EntityReference.streamCodec().apply(ByteBufCodecs::optional)
++      EntityReference.<LivingEntity>streamCodec().apply(ByteBufCodecs::optional)
+    );
+    public static final EntityDataSerializer<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = EntityDataSerializer.forValueType(
+       GlobalPos.STREAM_CODEC.apply(ByteBufCodecs::optional)
+diff --git a/net/minecraft/server/dedicated/Settings.java b/net/minecraft/server/dedicated/Settings.java
+index 14244cc..bb2b2d3 100644
+--- a/net/minecraft/server/dedicated/Settings.java
++++ b/net/minecraft/server/dedicated/Settings.java
+@@ -113,7 +113,7 @@ public abstract class Settings<T extends Settings<T>> {
+       String value = this.getStringRaw(key);
+       V result = MoreObjects.firstNonNull(value != null ? deserializer.apply(value) : null, defaultValue);
+       this.properties.put(key, serializer.apply(result));
+-      return new Settings.MutableValue<>(key, result, serializer);
++      return new MutableValue<>(key, result, serializer);
+    }
+ 
+    protected <V> V get(
+diff --git a/net/minecraft/server/dialog/action/StaticAction.java b/net/minecraft/server/dialog/action/StaticAction.java
+index a8559ba..fd9d5c5 100644
+--- a/net/minecraft/server/dialog/action/StaticAction.java
++++ b/net/minecraft/server/dialog/action/StaticAction.java
+@@ -14,7 +14,7 @@ public record StaticAction(ClickEvent value) implements Action {
+ 
+       for (ClickEvent.Action action : ClickEvent.Action.class.getEnumConstants()) {
+          if (action.isAllowedFromServer()) {
+-            MapCodec<ClickEvent> mapCodec = action.valueCodec();
++            MapCodec<ClickEvent> mapCodec = (MapCodec<ClickEvent>) (MapCodec<?>) action.valueCodec();
+             result.put(action, mapCodec.xmap(StaticAction::new, StaticAction::value));
+          }
+       }
+diff --git a/net/minecraft/server/jsonrpc/IncomingRpcMethods.java b/net/minecraft/server/jsonrpc/IncomingRpcMethods.java
+index e61e8fa..c7eab40 100644
+--- a/net/minecraft/server/jsonrpc/IncomingRpcMethods.java
++++ b/net/minecraft/server/jsonrpc/IncomingRpcMethods.java
+@@ -355,7 +355,7 @@ public class IncomingRpcMethods {
+          .description("Get the available game rule keys and their current values")
+          .response("gamerules", Schema.TYPED_GAME_RULE_SCHEMA.asRef().asArray())
+          .register(methodRegistry, "gamerules");
+-      IncomingRpcMethod.method(GameRulesService::update)
++      IncomingRpcMethod.<GameRulesService.GameRuleUpdate<?>, GameRulesService.GameRuleUpdate<?>>method((api, update, client) -> GameRulesService.update(api, update, client))
+          .description("Update game rule value")
+          .param("gamerule", Schema.UNTYPED_GAME_RULE_SCHEMA.asRef())
+          .response("gamerule", Schema.TYPED_GAME_RULE_SCHEMA.asRef())
+diff --git a/net/minecraft/server/jsonrpc/api/MethodInfo.java b/net/minecraft/server/jsonrpc/api/MethodInfo.java
+index ebc281c..4b34f9e 100644
+--- a/net/minecraft/server/jsonrpc/api/MethodInfo.java
++++ b/net/minecraft/server/jsonrpc/api/MethodInfo.java
+@@ -29,7 +29,7 @@ public record MethodInfo<Params, Result>(String description, Optional<ParamInfo<
+       return RecordCodecBuilder.mapCodec(
+          i -> i.group(
+                Codec.STRING.fieldOf("description").forGetter(MethodInfo::description),
+-               paramsTypedCodec().fieldOf("params").forGetter(MethodInfo::params),
++               MethodInfo.<Params>paramsTypedCodec().fieldOf("params").forGetter(MethodInfo::params),
+                ResultInfo.<Result>typedCodec().optionalFieldOf("result").forGetter(MethodInfo::result)
+             )
+             .apply(i, MethodInfo::new)
+@@ -41,7 +41,7 @@ public record MethodInfo<Params, Result>(String description, Optional<ParamInfo<
+    }
+ 
+    public record Named<Params, Result>(Identifier name, MethodInfo<Params, Result> contents) {
+-      public static final Codec<MethodInfo.Named<?, ?>> CODEC = typedCodec();
++      public static final Codec<MethodInfo.Named<?, ?>> CODEC = (Codec<MethodInfo.Named<?, ?>>)(Codec<?>)typedCodec();
+ 
+       public static <Params, Result> Codec<MethodInfo.Named<Params, Result>> typedCodec() {
+          return RecordCodecBuilder.create(
+diff --git a/net/minecraft/server/jsonrpc/api/Schema.java b/net/minecraft/server/jsonrpc/api/Schema.java
+index 3f97c67..fd0e366 100644
+--- a/net/minecraft/server/jsonrpc/api/Schema.java
++++ b/net/minecraft/server/jsonrpc/api/Schema.java
+@@ -36,19 +36,19 @@ import net.minecraft.world.level.gamerules.GameRuleType;
+ public record Schema<T>(
+    Optional<URI> reference, List<String> type, Optional<Schema<?>> items, Map<String, Schema<?>> properties, List<String> enumValues, Codec<T> codec
+ ) {
+-   public static final Codec<? extends Schema<?>> CODEC = Codec.recursive(
++   public static final Codec<Schema<?>> CODEC = Codec.<Schema<?>>recursive(
+          "Schema",
+          subCodec -> RecordCodecBuilder.create(
+             i -> i.group(
+-                  (App<Mu<? extends Schema<?>>, Optional<URI>>)ReferenceUtil.REFERENCE_CODEC.optionalFieldOf("$ref").forGetter(Schema::reference),
+-                  (App<Mu<? extends Schema<?>>, List<String>>)ExtraCodecs.compactListCodec(Codec.STRING)
++                  ReferenceUtil.REFERENCE_CODEC.optionalFieldOf("$ref").forGetter(Schema::reference),
++                  ExtraCodecs.compactListCodec(Codec.STRING)
+                      .optionalFieldOf("type", List.of())
+                      .forGetter(Schema::type),
+-                  (App<Mu<? extends Schema<?>>, Optional<? extends Schema<?>>>)subCodec.optionalFieldOf("items").forGetter(Schema::items),
+-                  (App<Mu<? extends Schema<?>>, Map<String, ? extends Schema<?>>>)Codec.unboundedMap(Codec.STRING, subCodec)
++                  subCodec.optionalFieldOf("items").forGetter(Schema::items),
++                  Codec.unboundedMap(Codec.STRING, subCodec)
+                      .optionalFieldOf("properties", Map.of())
+                      .forGetter(Schema::properties),
+-                  (App<Mu<? extends Schema<?>>, List<String>>)Codec.STRING.listOf().optionalFieldOf("enum", List.of()).forGetter(Schema::enumValues)
++                  Codec.STRING.listOf().optionalFieldOf("enum", List.of()).forGetter(Schema::enumValues)
+                )
+                .apply(i, (ref, type, items, properties, enumValues) -> null)
+          )
+@@ -140,7 +140,7 @@ public record Schema<T>(
+    );
+ 
+    public static <T> Codec<Schema<T>> typedCodec() {
+-      return (Codec<Schema<T>>)CODEC;
++      return (Codec<Schema<T>>)(Codec<?>)CODEC;
+    }
+ 
+    public Schema<T> info() {
+diff --git a/net/minecraft/server/jsonrpc/methods/GameRulesService.java b/net/minecraft/server/jsonrpc/methods/GameRulesService.java
+index fb43480..6e7c19f 100644
+--- a/net/minecraft/server/jsonrpc/methods/GameRulesService.java
++++ b/net/minecraft/server/jsonrpc/methods/GameRulesService.java
+@@ -52,10 +52,10 @@ public class GameRulesService {
+       private static <T> MapCodec<? extends GameRulesService.GameRuleUpdate<T>> getValueAndTypeCodec(final GameRule<T> gameRule) {
+          return RecordCodecBuilder.mapCodec(
+             i -> i.group(
+-                  (App<Mu<? extends GameRulesService.GameRuleUpdate<?>>, GameRuleType>)StringRepresentable.fromEnum(GameRuleType::values)
++                  StringRepresentable.fromEnum(GameRuleType::values)
+                      .fieldOf("type")
+                      .forGetter(r -> r.gameRule.gameRuleType()),
+-                  (App<Mu<? extends GameRulesService.GameRuleUpdate<?>>, T>)gameRule.valueCodec()
++                  gameRule.valueCodec()
+                      .fieldOf("value")
+                      .forGetter(GameRulesService.GameRuleUpdate::value)
+                )
+diff --git a/net/minecraft/server/level/ChunkTaskPriorityQueue.java b/net/minecraft/server/level/ChunkTaskPriorityQueue.java
+index bd6a42a..8542a59 100644
+--- a/net/minecraft/server/level/ChunkTaskPriorityQueue.java
++++ b/net/minecraft/server/level/ChunkTaskPriorityQueue.java
+@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
+ public class ChunkTaskPriorityQueue {
+    public static final int PRIORITY_LEVEL_COUNT = ChunkLevel.MAX_LEVEL + 2;
+    private final List<Long2ObjectLinkedOpenHashMap<List<Runnable>>> queuesPerPriority = IntStream.range(0, PRIORITY_LEVEL_COUNT)
+-      .mapToObj(priority -> new Long2ObjectLinkedOpenHashMap<>())
++      .mapToObj(priority -> new Long2ObjectLinkedOpenHashMap<List<Runnable>>())
+       .toList();
+    private volatile int topPriorityQueueIndex = PRIORITY_LEVEL_COUNT;
+    private final String name;
+diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+index 227d41c..3d1ad18 100644
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -1017,7 +1017,7 @@ public class ServerGamePacketListenerImpl
+       if (carried.has(DataComponents.WRITABLE_BOOK_CONTENT)) {
+          ItemStack writtenBook = carried.transmuteCopy(Items.WRITTEN_BOOK);
+          writtenBook.remove(DataComponents.WRITABLE_BOOK_CONTENT);
+-         List<Filterable<Component>> pages = contents.stream().map(page -> this.filterableFromOutgoing(page).map(Component::literal)).toList();
++         List<Filterable<Component>> pages = contents.stream().map(page -> this.filterableFromOutgoing(page).<Component>map(Component::literal)).toList();
+          writtenBook.set(
+             DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(this.filterableFromOutgoing(title), this.player.getPlainTextName(), 0, pages, true)
+          );
+diff --git a/net/minecraft/server/packs/metadata/MetadataSectionType.java b/net/minecraft/server/packs/metadata/MetadataSectionType.java
+index 0abb3c4..fe73758 100644
+--- a/net/minecraft/server/packs/metadata/MetadataSectionType.java
++++ b/net/minecraft/server/packs/metadata/MetadataSectionType.java
+@@ -10,7 +10,7 @@ public record MetadataSectionType<T>(String name, Codec<T> codec) {
+ 
+    public record WithValue<T>(MetadataSectionType<T> type, T value) {
+       public <U> Optional<U> unwrapToType(final MetadataSectionType<U> type) {
+-         return type == this.type ? Optional.of(this.value) : Optional.empty();
++         return type == this.type ? Optional.of((U)this.value) : Optional.empty();
+       }
+    }
+ }
+diff --git a/net/minecraft/util/AbstractListBuilder.java b/net/minecraft/util/AbstractListBuilder.java
+index 96a39cb..f232ab2 100644
+--- a/net/minecraft/util/AbstractListBuilder.java
++++ b/net/minecraft/util/AbstractListBuilder.java
+@@ -27,7 +27,7 @@ public abstract class AbstractListBuilder<T, B> implements ListBuilder<T> {
+ 
+    @Override
+    public ListBuilder<T> add(final T value) {
+-      this.builder = this.builder.map(b -> (T)this.append((B)b, value));
++      this.builder = this.builder.map(b -> this.append(b, value));
+       return this;
+    }
+ 
+diff --git a/net/minecraft/util/CommonLinks.java b/net/minecraft/util/CommonLinks.java
+index 4d3417cf98..b19e743b06 100644
+--- a/net/minecraft/util/CommonLinks.java
++++ b/net/minecraft/util/CommonLinks.java
+@@ -38,10 +38,18 @@ public class CommonLinks {
+ 
+       String uri = EXTEND_REALMS_LINK + "?subscriptionId=" + subscriptionId + "&profileId=" + UndashedUuid.toString(profileId);
+ 
+-      return URI.create(switch (reference) {
+-         case EXPIRED_TRIAL -> uri + "&ref=expiredTrial";
+-         case EXPIRED_REALM -> uri + "&ref=expiredRealm";
+-      });
++      switch (reference) {
++         case NONE:
++         default:
++            break;
++         case EXPIRED_TRIAL:
++            uri = uri + "&ref=expiredTrial";
++            break;
++         case EXPIRED_REALM:
++            uri = uri + "&ref=expiredRealm";
++      }
++
++      return URI.create(uri);
+    }
+ 
+    public enum ExtensionReference {
+diff --git a/net/minecraft/util/CubicSpline.java b/net/minecraft/util/CubicSpline.java
+index 14a3459..e5ac0d6 100644
+--- a/net/minecraft/util/CubicSpline.java
++++ b/net/minecraft/util/CubicSpline.java
+@@ -59,7 +59,7 @@ public sealed interface CubicSpline<I> permits CubicSpline.Multipoint, CubicSpli
+       return Codec.recursive(
+          "CubicSpline",
+          subSplineCodec -> Codec.either(Codec.FLOAT, CubicSpline.Multipoint.codec(coordinateCodec, subSplineCodec))
+-            .xmap(e -> e.map(CubicSpline.Constant::new, (Function<? super CubicSpline.Multipoint<I>, ? extends CubicSpline.Constant<I>>)(m -> m)), spline -> {
++            .xmap(e -> e.<CubicSpline<I>>map(CubicSpline.Constant::new, m -> m), spline -> {
+                return switch (spline) {
+                   case CubicSpline.Constant(float value) -> Either.left(value);
+                   case CubicSpline.Multipoint<I> multipoint -> Either.right(multipoint);
+diff --git a/net/minecraft/util/EncoderCache.java b/net/minecraft/util/EncoderCache.java
+index a661243..f397480 100644
+--- a/net/minecraft/util/EncoderCache.java
++++ b/net/minecraft/util/EncoderCache.java
+@@ -33,7 +33,7 @@ public class EncoderCache {
+ 
+          @Override
+          public <T> DataResult<T> encode(final A input, final DynamicOps<T> ops, final T prefix) {
+-            return EncoderCache.this.cache.getUnchecked(new EncoderCache.Key<>(codec, input, ops)).map(value -> value instanceof Tag tag ? tag.copy() : value);
++            return EncoderCache.this.cache.getUnchecked(new EncoderCache.Key<>(codec, input, ops)).map(value -> (T) (value instanceof Tag tag ? tag.copy() : value));
+          }
+       };
+    }
+diff --git a/net/minecraft/util/ExtraCodecs.java b/net/minecraft/util/ExtraCodecs.java
+index 7178cbf..358edcd 100644
+--- a/net/minecraft/util/ExtraCodecs.java
++++ b/net/minecraft/util/ExtraCodecs.java
+@@ -291,7 +291,7 @@ public class ExtraCodecs {
+          P max = l.get(1);
+          return makeInterval.apply(min, max);
+       }), p -> ImmutableList.of(getMin.apply((I)p), getMax.apply((I)p)));
+-      Codec<I> objectCodec = RecordCodecBuilder.<Pair>create(
++      Codec<I> objectCodec = RecordCodecBuilder.<Pair<P, P>>create(
+             i -> i.group(pointCodec.fieldOf(lowerBoundName).forGetter(Pair::getFirst), pointCodec.fieldOf(upperBoundName).forGetter(Pair::getSecond))
+                .apply(i, Pair::of)
+          )
+diff --git a/net/minecraft/util/SortedArraySet.java b/net/minecraft/util/SortedArraySet.java
+index bab2af4..4baee15 100644
+--- a/net/minecraft/util/SortedArraySet.java
++++ b/net/minecraft/util/SortedArraySet.java
+@@ -28,7 +28,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
+    }
+ 
+    public static <T extends Comparable<T>> SortedArraySet<T> create(final int initialCapacity) {
+-      return new SortedArraySet<>(initialCapacity, Comparator.naturalOrder());
++      return new SortedArraySet<T>(initialCapacity, Comparator.naturalOrder());
+    }
+ 
+    public static <T> SortedArraySet<T> create(final Comparator<T> comparator) {
+diff --git a/net/minecraft/util/Util.java b/net/minecraft/util/Util.java
+index 9e3b0182e6..ea79b6b44d 100644
+--- a/net/minecraft/util/Util.java
++++ b/net/minecraft/util/Util.java
+@@ -619,7 +619,7 @@ public class Util {
+    public static <K extends Enum<K>, V> Map<K, V> makeEnumMap(final Class<K> keyType, final Function<K, V> function) {
+       EnumMap<K, V> map = new EnumMap<>(keyType);
+ 
+-      for (K key : (Enum[])keyType.getEnumConstants()) {
++      for (K key : keyType.getEnumConstants()) {
+          map.put(key, function.apply(key));
+       }
+ 
+@@ -638,7 +638,7 @@ public class Util {
+       return EnumSet.complementOf(EnumSet.of(value));
+    }
+ 
+-   public static <V> CompletableFuture<List<V>> sequence(final List<? extends CompletableFuture<V>> futures) {
++   public static <V extends @Nullable Object> CompletableFuture<List<V>> sequence(final List<? extends CompletableFuture<V>> futures) {
+       if (futures.isEmpty()) {
+          return CompletableFuture.completedFuture(List.of());
+       }
+@@ -651,12 +651,12 @@ public class Util {
+       return all.thenApply(ignored -> futures.stream().map(CompletableFuture::join).toList());
+    }
+ 
+-   public static <V> CompletableFuture<List<V>> sequenceFailFast(final List<? extends CompletableFuture<? extends V>> futures) {
++   public static <V extends @Nullable Object> CompletableFuture<List<V>> sequenceFailFast(final List<? extends CompletableFuture<? extends V>> futures) {
+       CompletableFuture<List<V>> failureFuture = new CompletableFuture<>();
+       return fallibleSequence(futures, failureFuture::completeExceptionally).applyToEither(failureFuture, Function.identity());
+    }
+ 
+-   public static <V> CompletableFuture<List<V>> sequenceFailFastAndCancel(final List<? extends CompletableFuture<? extends V>> futures) {
++   public static <V extends @Nullable Object> CompletableFuture<List<V>> sequenceFailFastAndCancel(final List<? extends CompletableFuture<? extends V>> futures) {
+       CompletableFuture<List<V>> failureFuture = new CompletableFuture<>();
+       return fallibleSequence(futures, exception -> {
+          if (failureFuture.completeExceptionally(exception)) {
+@@ -667,7 +667,7 @@ public class Util {
+       }).applyToEither(failureFuture, Function.identity());
+    }
+ 
+-   private static <V> CompletableFuture<List<V>> fallibleSequence(
++   private static <V extends @Nullable Object> CompletableFuture<List<V>> fallibleSequence(
+       final List<? extends CompletableFuture<? extends V>> futures, final Consumer<Throwable> failureHandler
+    ) {
+       ObjectArrayList<V> results = new ObjectArrayList<>();
+diff --git a/net/minecraft/util/datafix/DataFixers.java b/net/minecraft/util/datafix/DataFixers.java
+index d84106f..613ebe5 100644
+--- a/net/minecraft/util/datafix/DataFixers.java
++++ b/net/minecraft/util/datafix/DataFixers.java
+@@ -1150,7 +1150,7 @@ public class DataFixers {
+       );
+       Schema v3086 = fixerUpper.addSchema(3086, SAME_NAMESPACED);
+       fixerUpper.addFixer(
+-         new EntityVariantFix(v3086, "Change cat variant type", References.ENTITY, "minecraft:cat", "CatType", Util.make(new Int2ObjectOpenHashMap(), m -> {
++         new EntityVariantFix(v3086, "Change cat variant type", References.ENTITY, "minecraft:cat", "CatType", Util.make(new Int2ObjectOpenHashMap<String>(), m -> {
+             m.defaultReturnValue("minecraft:tabby");
+             m.put(0, "minecraft:tabby");
+             m.put(1, "minecraft:black");
+@@ -1185,7 +1185,7 @@ public class DataFixers {
+       );
+       Schema v3087 = fixerUpper.addSchema(3087, SAME_NAMESPACED);
+       fixerUpper.addFixer(
+-         new EntityVariantFix(v3087, "Change frog variant type", References.ENTITY, "minecraft:frog", "Variant", Util.make(new Int2ObjectOpenHashMap(), m -> {
++         new EntityVariantFix(v3087, "Change frog variant type", References.ENTITY, "minecraft:frog", "Variant", Util.make(new Int2ObjectOpenHashMap<String>(), m -> {
+             m.put(0, "minecraft:temperate");
+             m.put(1, "minecraft:warm");
+             m.put(2, "minecraft:cold");
+diff --git a/net/minecraft/util/datafix/fixes/BlockEntityUUIDFix.java b/net/minecraft/util/datafix/fixes/BlockEntityUUIDFix.java
+index c307888..0714726 100644
+--- a/net/minecraft/util/datafix/fixes/BlockEntityUUIDFix.java
++++ b/net/minecraft/util/datafix/fixes/BlockEntityUUIDFix.java
+@@ -21,7 +21,7 @@ public class BlockEntityUUIDFix extends AbstractUUIDFix {
+       return tag.get("Owner")
+          .get()
+          .map(ownerTag -> replaceUUIDString((Dynamic<?>)ownerTag, "Id", "Id").orElse((Dynamic<?>)ownerTag))
+-         .map(ownerTag -> tag.remove("Owner").set("SkullOwner", (Dynamic<?>)ownerTag))
++         .<Dynamic<?>>map(ownerTag -> tag.remove("Owner").set("SkullOwner", (Dynamic<?>)ownerTag))
+          .result()
+          .orElse(tag);
+    }
+diff --git a/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java b/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java
+index 0c4ca40..46ea166 100644
+--- a/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java
++++ b/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java
+@@ -40,8 +40,8 @@ public class ChunkBedBlockEntityInjecterFix extends DataFix {
+       return TypeRewriteRule.seq(
+          this.fixTypeEverywhere(
+             "InjectBedBlockEntityType",
+-            this.getInputSchema().findChoiceType(References.BLOCK_ENTITY),
+-            this.getOutputSchema().findChoiceType(References.BLOCK_ENTITY),
++            (Type) this.getInputSchema().findChoiceType(References.BLOCK_ENTITY),
++            (Type) this.getOutputSchema().findChoiceType(References.BLOCK_ENTITY),
+             ops -> v -> v
+          ),
+          this.fixTypeEverywhereTyped(
+diff --git a/net/minecraft/util/datafix/fixes/ChunkProtoTickListFix.java b/net/minecraft/util/datafix/fixes/ChunkProtoTickListFix.java
+index 632dd6b..23956dd 100644
+--- a/net/minecraft/util/datafix/fixes/ChunkProtoTickListFix.java
++++ b/net/minecraft/util/datafix/fixes/ChunkProtoTickListFix.java
+@@ -177,7 +177,7 @@ public class ChunkProtoTickListFix extends DataFix {
+       int relativeZ = pos >>> 8 & 15;
+       String type = typeGetter.apply(container != null ? container.get().get(relativeX, relativeY, relativeZ) : null);
+       return tag.createMap(
+-         ImmutableMap.builder()
++         ImmutableMap.<Dynamic<?>, Dynamic<?>>builder()
+             .put(tag.createString("i"), tag.createString(type))
+             .put(tag.createString("x"), tag.createInt(sectionX * 16 + relativeX))
+             .put(tag.createString("y"), tag.createInt(sectionY * 16 + relativeY))
+diff --git a/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java b/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java
+index 7cb54d7..2ee40ca 100644
+--- a/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java
++++ b/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java
+@@ -31,9 +31,9 @@ public class EntitySpawnerItemVariantComponentFix extends DataFix {
+             String id = input.getOptional(idFinder).map(Pair::getSecond).orElse("");
+ 
+             return switch (id) {
+-               case "minecraft:salmon_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixSalmonBucket);
+-               case "minecraft:axolotl_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixAxolotlBucket);
+-               case "minecraft:tropical_fish_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixTropicalFishBucket);
++               case "minecraft:salmon_bucket" -> input.updateTyped(componentsFinder, (EntitySpawnerItemVariantComponentFix.Fixer)EntitySpawnerItemVariantComponentFix::fixSalmonBucket);
++               case "minecraft:axolotl_bucket" -> input.updateTyped(componentsFinder, (EntitySpawnerItemVariantComponentFix.Fixer)EntitySpawnerItemVariantComponentFix::fixAxolotlBucket);
++               case "minecraft:tropical_fish_bucket" -> input.updateTyped(componentsFinder, (EntitySpawnerItemVariantComponentFix.Fixer)EntitySpawnerItemVariantComponentFix::fixTropicalFishBucket);
+                case "minecraft:painting" -> input.updateTyped(
+                   componentsFinder,
+                   components -> ExtraDataFixUtils.writeAndReadTypedOrThrow(components, components.getType(), EntitySpawnerItemVariantComponentFix::fixPainting)
+diff --git a/net/minecraft/util/datafix/fixes/LeavesFix.java b/net/minecraft/util/datafix/fixes/LeavesFix.java
+index 5064192..d4882d2 100644
+--- a/net/minecraft/util/datafix/fixes/LeavesFix.java
++++ b/net/minecraft/util/datafix/fixes/LeavesFix.java
+@@ -343,7 +343,7 @@ public class LeavesFix extends DataFix {
+          return this.isSkippable()
+             ? section
+             : section.update(DSL.remainderFinder(), tag -> tag.set("BlockStates", tag.createLongList(Arrays.stream(this.storage.getRaw()))))
+-               .set(this.paletteFinder, this.palette.stream().map(b -> Pair.of(References.BLOCK_STATE.typeName(), b)).collect(Collectors.toList()));
++               .set(this.paletteFinder, this.palette.stream().map(b -> Pair.<String, Dynamic<?>>of(References.BLOCK_STATE.typeName(), b)).collect(Collectors.toList()));
+       }
+ 
+       public boolean isSkippable() {
+diff --git a/net/minecraft/util/datafix/fixes/OptionsKeyLwjgl3Fix.java b/net/minecraft/util/datafix/fixes/OptionsKeyLwjgl3Fix.java
+index a1eb491..e61f338 100644
+--- a/net/minecraft/util/datafix/fixes/OptionsKeyLwjgl3Fix.java
++++ b/net/minecraft/util/datafix/fixes/OptionsKeyLwjgl3Fix.java
+@@ -136,7 +136,7 @@ public class OptionsKeyLwjgl3Fix extends DataFix {
+       return this.fixTypeEverywhereTyped(
+          "OptionsKeyLwjgl3Fix",
+          this.getInputSchema().getType(References.OPTIONS),
+-         input -> input.update(DSL.remainderFinder(), tag -> tag.getMapValues().map(map1 -> tag.createMap(map1.entrySet().stream().map(entry -> {
++         input -> input.update(DSL.remainderFinder(), tag -> tag.getMapValues().<com.mojang.serialization.Dynamic<?>>map(map1 -> tag.createMap(map1.entrySet().stream().map(entry -> {
+             if (entry.getKey().asString("").startsWith("key_")) {
+                int oldValue = Integer.parseInt(entry.getValue().asString(""));
+                if (oldValue < 0) {
+diff --git a/net/minecraft/util/datafix/fixes/OptionsKeyTranslationFix.java b/net/minecraft/util/datafix/fixes/OptionsKeyTranslationFix.java
+index 0d28860..2c06b23 100644
+--- a/net/minecraft/util/datafix/fixes/OptionsKeyTranslationFix.java
++++ b/net/minecraft/util/datafix/fixes/OptionsKeyTranslationFix.java
+@@ -17,7 +17,7 @@ public class OptionsKeyTranslationFix extends DataFix {
+       return this.fixTypeEverywhereTyped(
+          "OptionsKeyTranslationFix",
+          this.getInputSchema().getType(References.OPTIONS),
+-         input -> input.update(DSL.remainderFinder(), tag -> tag.getMapValues().map(map1 -> tag.createMap(map1.entrySet().stream().map(entry -> {
++         input -> input.update(DSL.remainderFinder(), tag -> tag.getMapValues().<com.mojang.serialization.Dynamic<?>>map(map1 -> tag.createMap(map1.entrySet().stream().map(entry -> {
+             if (entry.getKey().asString("").startsWith("key_")) {
+                String oldValue = entry.getValue().asString("");
+                if (!oldValue.startsWith("key.mouse") && !oldValue.startsWith("scancode.")) {
+diff --git a/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java b/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java
+index 5c95938..92e476a 100644
+--- a/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java
++++ b/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java
+@@ -10,12 +10,15 @@ import java.lang.classfile.ClassModel;
+ import java.lang.classfile.ClassTransform;
+ import java.lang.classfile.CodeBuilder;
+ import java.lang.classfile.CodeElement;
++import java.lang.classfile.FieldModel;
+ import java.lang.classfile.Instruction;
+ import java.lang.classfile.MethodModel;
+ import java.lang.classfile.MethodTransform;
+ import java.lang.classfile.Opcode;
++import java.lang.classfile.Superclass;
+ import java.lang.classfile.TypeKind;
+ import java.lang.classfile.ClassFile.ClassHierarchyResolverOption;
++import java.lang.classfile.attribute.RecordAttribute;
+ import java.lang.classfile.constantpool.ConstantDynamicEntry;
+ import java.lang.classfile.constantpool.ConstantPoolBuilder;
+ import java.lang.classfile.instruction.InvokeInstruction;
+@@ -149,52 +152,15 @@ record MonomorphicDelegateTemplate<Target>(byte[] classBytes) {
+       }
+ 
+       public void accept(final ClassBuilder builder, final ClassElement element) {
+-         // $VF: Couldn't be decompiled
+-         // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+-         // java.lang.IllegalStateException: Invalid switch case set: [[var2_1 instanceof var6_1, const(2)], [var2_1 instanceof var7_1], [var2_1 instanceof method], [null]] for selector of type Ljava/lang/classfile/ClassElement;
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.exps.SwitchHeadExprent.checkExprTypeBounds(SwitchHeadExprent.java:63)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.checkTypeExpr(VarTypeProcessor.java:156)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.checkTypeExprent(VarTypeProcessor.java:137)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.lambda$processVarTypes$2(VarTypeProcessor.java:125)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.flow.DirectGraph.iterateExprents(DirectGraph.java:114)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.processVarTypes(VarTypeProcessor.java:125)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.calculateVarTypes(VarTypeProcessor.java:44)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarVersionsProcessor.setVarVersions(VarVersionsProcessor.java:68)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarProcessor.setVarVersions(VarProcessor.java:47)
+-         //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava(MethodProcessor.java:320)
+-         //
+-         // Bytecode:
+-         // 00: aload 2
+-         // 01: dup
+-         // 02: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
+-         // 05: pop
+-         // 06: astore 3
+-         // 07: bipush 0
+-         // 08: istore 4
+-         // 0a: aload 3
+-         // 0b: iload 4
+-         // 0d: invokedynamic typeSwitch (Ljava/lang/classfile/ClassElement;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ java/lang/classfile/attribute/RecordAttribute, java/lang/classfile/Superclass, java/lang/classfile/FieldModel, java/lang/classfile/MethodModel ]
+-         // 12: tableswitch 65 0 3 30 33 46 49
+-         // 30: goto 5b
+-         // 33: aload 1
+-         // 34: getstatic net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.CD_GENERATED_DELEGATE Ljava/lang/constant/ClassDesc;
+-         // 37: invokeinterface java/lang/classfile/ClassBuilder.withSuperclass (Ljava/lang/constant/ClassDesc;)Ljava/lang/classfile/ClassBuilder; 2
+-         // 3c: pop
+-         // 3d: goto 5b
+-         // 40: goto 5b
+-         // 43: aload 3
+-         // 44: checkcast java/lang/classfile/MethodModel
+-         // 47: astore 5
+-         // 49: aload 0
+-         // 4a: aload 1
+-         // 4b: aload 5
+-         // 4d: invokevirtual net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.acceptMethod (Ljava/lang/classfile/ClassBuilder;Ljava/lang/classfile/MethodModel;)V
+-         // 50: goto 5b
+-         // 53: aload 1
+-         // 54: aload 2
+-         // 55: invokeinterface java/lang/classfile/ClassBuilder.with (Ljava/lang/classfile/ClassFileElement;)Ljava/lang/classfile/ClassFileBuilder; 2
+-         // 5a: pop
+-         // 5b: return
++         switch (element) {
++            case RecordAttribute _ -> {
++            }
++            case Superclass _ -> builder.withSuperclass(CD_GENERATED_DELEGATE);
++            case FieldModel _ -> {
++            }
++            case MethodModel method -> this.acceptMethod(builder, method);
++            default -> builder.with(element);
++         }
+       }
+ 
+       private void acceptMethod(final ClassBuilder builder, final MethodModel method) {
+@@ -214,95 +180,15 @@ record MonomorphicDelegateTemplate<Target>(byte[] classBytes) {
+       }
+ 
+       private void transformCodeElement(final CodeBuilder code, final CodeElement element) {
+-         // $VF: Couldn't be decompiled
+-         // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+-         // java.lang.RuntimeException: invalid constant type: Ljava/lang/classfile/CodeElement; with value 4
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.exps.ConstExprent.toJava(ConstExprent.java:364)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.stats.SwitchStatement.toJava(SwitchStatement.java:169)
+-         //   at org.jetbrains.java.decompiler.modules.decompiler.stats.RootStatement.toJava(RootStatement.java:36)
+-         //   at org.jetbrains.java.decompiler.main.ClassWriter.writeMethod(ClassWriter.java:1351)
+-         //
+-         // Bytecode:
+-         // 00: aload 2
+-         // 01: dup
+-         // 02: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
+-         // 05: pop
+-         // 06: astore 3
+-         // 07: bipush 0
+-         // 08: istore 4
+-         // 0a: aload 3
+-         // 0b: iload 4
+-         // 0d: invokedynamic typeSwitch (Ljava/lang/classfile/CodeElement;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ java/lang/classfile/instruction/LoadInstruction, java/lang/classfile/instruction/StoreInstruction, java/lang/classfile/instruction/InvokeInstruction, java/lang/classfile/instruction/LocalVariable, java/lang/classfile/instruction/LocalVariableType ]
+-         // 12: tableswitch 189 0 4 34 76 122 163 163
+-         // 34: aload 3
+-         // 35: checkcast java/lang/classfile/instruction/LoadInstruction
+-         // 38: astore 5
+-         // 3a: aload 5
+-         // 3c: invokeinterface java/lang/classfile/instruction/LoadInstruction.slot ()I 1
+-         // 41: aload 1
+-         // 42: invokeinterface java/lang/classfile/CodeBuilder.receiverSlot ()I 1
+-         // 47: if_icmpeq 50
+-         // 4a: bipush 1
+-         // 4b: istore 4
+-         // 4d: goto 0a
+-         // 50: aload 1
+-         // 51: aload 0
+-         // 52: getfield net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.targetInstanceCondy Ljava/lang/classfile/constantpool/ConstantDynamicEntry;
+-         // 55: invokeinterface java/lang/classfile/CodeBuilder.ldc (Ljava/lang/classfile/constantpool/LoadableConstantEntry;)Ljava/lang/classfile/CodeBuilder; 2
+-         // 5a: pop
+-         // 5b: goto da
+-         // 5e: aload 3
+-         // 5f: checkcast java/lang/classfile/instruction/StoreInstruction
+-         // 62: astore 6
+-         // 64: aload 6
+-         // 66: invokeinterface java/lang/classfile/instruction/StoreInstruction.slot ()I 1
+-         // 6b: aload 1
+-         // 6c: invokeinterface java/lang/classfile/CodeBuilder.receiverSlot ()I 1
+-         // 71: if_icmpeq 7a
+-         // 74: bipush 2
+-         // 75: istore 4
+-         // 77: goto 0a
+-         // 7a: new java/lang/IllegalStateException
+-         // 7d: dup
+-         // 7e: aload 6
+-         // 80: invokestatic java/lang/String.valueOf (Ljava/lang/Object;)Ljava/lang/String;
+-         // 83: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Encountered store to receiver slot (how?): \u0001" ]
+-         // 88: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+-         // 8b: athrow
+-         // 8c: aload 3
+-         // 8d: checkcast java/lang/classfile/instruction/InvokeInstruction
+-         // 90: astore 7
+-         // 92: aload 7
+-         // 94: invokeinterface java/lang/classfile/instruction/InvokeInstruction.owner ()Ljava/lang/classfile/constantpool/ClassEntry; 1
+-         // 99: aload 0
+-         // 9a: getfield net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.targetClassDesc Ljava/lang/constant/ClassDesc;
+-         // 9d: invokeinterface java/lang/classfile/constantpool/ClassEntry.matches (Ljava/lang/constant/ClassDesc;)Z 2
+-         // a2: ifne ab
+-         // a5: bipush 3
+-         // a6: istore 4
+-         // a8: goto 0a
+-         // ab: aload 0
+-         // ac: aload 1
+-         // ad: aload 7
+-         // af: invokevirtual net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.transformInvokeOnThisType (Ljava/lang/classfile/CodeBuilder;Ljava/lang/classfile/instruction/InvokeInstruction;)V
+-         // b2: goto da
+-         // b5: aload 3
+-         // b6: instanceof java/lang/classfile/instruction/LocalVariable
+-         // b9: ifeq bf
+-         // bc: goto da
+-         // bf: aload 3
+-         // c0: instanceof java/lang/classfile/instruction/LocalVariableType
+-         // c3: ifeq c9
+-         // c6: goto da
+-         // c9: bipush 5
+-         // ca: istore 4
+-         // cc: goto 0a
+-         // cf: aload 1
+-         // d0: aload 2
+-         // d1: invokeinterface java/lang/classfile/CodeBuilder.with (Ljava/lang/classfile/ClassFileElement;)Ljava/lang/classfile/ClassFileBuilder; 2
+-         // d6: pop
+-         // d7: goto da
+-         // da: return
++         switch (element) {
++            case LoadInstruction load when load.slot() == code.receiverSlot() -> code.ldc(this.targetInstanceCondy);
++            case StoreInstruction store when store.slot() == code.receiverSlot() ->
++               throw new IllegalStateException("Encountered store to receiver slot (how?): " + store);
++            case InvokeInstruction invoke when invoke.owner().matches(this.targetClassDesc) -> this.transformInvokeOnThisType(code, invoke);
++            case LocalVariable _, LocalVariableType _ -> {
++            }
++            default -> code.with(element);
++         }
+       }
+ 
+       private void transformInvokeOnThisType(final CodeBuilder code, final InvokeInstruction invoke) {
+diff --git a/net/minecraft/world/attribute/EnvironmentAttributeMap.java b/net/minecraft/world/attribute/EnvironmentAttributeMap.java
+index b06bae9..f0610c8 100644
+--- a/net/minecraft/world/attribute/EnvironmentAttributeMap.java
++++ b/net/minecraft/world/attribute/EnvironmentAttributeMap.java
+@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
+ public final class EnvironmentAttributeMap {
+    public static final EnvironmentAttributeMap EMPTY = new EnvironmentAttributeMap(Map.of());
+    public static final Codec<EnvironmentAttributeMap> CODEC = Codec.lazyInitialized(
+-      () -> Codec.dispatchedMap(EnvironmentAttributes.CODEC, Util.memoize(EnvironmentAttributeMap.Entry::createCodec))
++      () -> Codec.<EnvironmentAttribute<?>, EnvironmentAttributeMap.Entry<?, ?>>dispatchedMap(EnvironmentAttributes.CODEC, Util.memoize(attribute -> (Codec<EnvironmentAttributeMap.Entry<?, ?>>)(Codec<?>) EnvironmentAttributeMap.Entry.createCodec(attribute)))
+          .xmap(EnvironmentAttributeMap::new, v -> v.entries)
+    );
+    public static final Codec<EnvironmentAttributeMap> NETWORK_CODEC = CODEC.xmap(
+diff --git a/net/minecraft/world/attribute/modifier/AttributeModifier.java b/net/minecraft/world/attribute/modifier/AttributeModifier.java
+index 700e5e5..0579a9b 100644
+--- a/net/minecraft/world/attribute/modifier/AttributeModifier.java
++++ b/net/minecraft/world/attribute/modifier/AttributeModifier.java
+@@ -80,7 +80,7 @@ public interface AttributeModifier<Subject, Argument> {
+    );
+ 
+    static <Value> AttributeModifier<Value, Value> override() {
+-      return AttributeModifier.OverrideModifier.INSTANCE;
++      return (AttributeModifier<Value, Value>) AttributeModifier.OverrideModifier.INSTANCE;
+    }
+ 
+    static <Element> Map<AttributeModifier.OperationId, AttributeModifier<List<Element>, ?>> listLibrary() {
+diff --git a/net/minecraft/world/entity/EntityReference.java b/net/minecraft/world/entity/EntityReference.java
+index bb29ebc..b3c5d2e 100644
+--- a/net/minecraft/world/entity/EntityReference.java
++++ b/net/minecraft/world/entity/EntityReference.java
+@@ -118,7 +118,7 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
+    }
+ 
+    public static <StoredEntityType extends UniquelyIdentifyable> @Nullable EntityReference<StoredEntityType> read(final ValueInput input, final String key) {
+-      return input.read(key, codec()).orElse(null);
++      return input.read(key, EntityReference.<StoredEntityType>codec()).orElse(null);
+    }
+ 
+    public static <StoredEntityType extends UniquelyIdentifyable> @Nullable EntityReference<StoredEntityType> readWithOldOwnerConversion(
+@@ -127,7 +127,7 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
+       Optional<UUID> uuid = input.read(key, UUIDUtil.CODEC);
+       return uuid.isPresent()
+          ? of(uuid.get())
+-         : input.getString(key).map(oldName -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), oldName)).map(EntityReference::new).orElse(null);
++         : input.getString(key).map(oldName -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), oldName)).map(EntityReference<StoredEntityType>::new).orElse(null);
+    }
+ 
+    @Override
+diff --git a/net/minecraft/world/entity/SpawnPlacements.java b/net/minecraft/world/entity/SpawnPlacements.java
+index a2510fe..e3d499b 100644
+--- a/net/minecraft/world/entity/SpawnPlacements.java
++++ b/net/minecraft/world/entity/SpawnPlacements.java
+@@ -80,7 +80,7 @@ public class SpawnPlacements {
+       }
+ 
+       SpawnPlacements.Data data = DATA_BY_TYPE.get(type);
+-      return data == null || data.predicate.test(type, level, spawnReason, pos, random);
++      return data == null || ((SpawnPlacements.SpawnPredicate<T>) data.predicate).test(type, level, spawnReason, pos, random);
+    }
+ 
+    static {
+diff --git a/net/minecraft/world/entity/SteppedInterpolationHandler.java b/net/minecraft/world/entity/SteppedInterpolationHandler.java
+index 7318e89..5406e73 100644
+--- a/net/minecraft/world/entity/SteppedInterpolationHandler.java
++++ b/net/minecraft/world/entity/SteppedInterpolationHandler.java
+@@ -157,33 +157,7 @@ public class SteppedInterpolationHandler extends AbstractInterpolationHandler {
+             case PositionPath.Linear(Vec3 pos):
+                this.addStep(pos, yRot, xRot, weight);
+                break;
+-            case PositionPath.Stepped var9:
+-               PositionPath.Stepped var10000 = var9;
+-
+-               try {
+-                  var10000.endPosition();
+-               } catch (Throwable var18) {
+-                  throw new MatchException(var18.toString(), var18);
+-               }
+-
+-               var10000 = var9;
+-
+-               try {
+-                  var25 = var10000.steps();
+-               } catch (Throwable var17) {
+-                  throw new MatchException(var17.toString(), var17);
+-               }
+-
+-               List totalInterpolationTicks = var25;
+-               List<PositionStep> steps = totalInterpolationTicks;
+-               var10000 = var9;
+-
+-               try {
+-                  var10000.startImmediately();
+-               } catch (Throwable var16) {
+-                  throw new MatchException(var16.toString(), var16);
+-               }
+-
++            case PositionPath.Stepped(Vec3 _, List<PositionStep> steps, boolean _):
+                if (yRot == this.yRot() && xRot == this.xRot()) {
+                   for (PositionStep step : steps) {
+                      this.addStep(step.position(), yRot, xRot, step.tickOffset());
+diff --git a/net/minecraft/world/entity/ai/Brain.java b/net/minecraft/world/entity/ai/Brain.java
+index a6af93d..a582635 100644
+--- a/net/minecraft/world/entity/ai/Brain.java
++++ b/net/minecraft/world/entity/ai/Brain.java
+@@ -234,7 +234,7 @@ public class Brain<E extends LivingEntity> {
+    }
+ 
+    private static <U> void callVisitor(final Brain.Visitor visitor, final MemoryModuleType<U> memoryModuleType, final MemorySlot<?> slot) {
+-      slot.visit(memoryModuleType, visitor);
++      ((MemorySlot<U>) slot).visit(memoryModuleType, visitor);
+    }
+ 
+    public <U> boolean isMemoryValue(final MemoryModuleType<U> memoryType, final U value) {
+diff --git a/net/minecraft/world/entity/ai/behavior/InteractWith.java b/net/minecraft/world/entity/ai/behavior/InteractWith.java
+index b1c963d..db658fa 100644
+--- a/net/minecraft/world/entity/ai/behavior/InteractWith.java
++++ b/net/minecraft/world/entity/ai/behavior/InteractWith.java
+@@ -43,7 +43,7 @@ public class InteractWith {
+                if (selfFilter.test(body) && entities.contains(isTargetValid)) {
+                   Optional<LivingEntity> closest = entities.findClosest(mob -> mob.distanceToSqr(body) <= interactionRangeSqr && isTargetValid.test(mob));
+                   closest.ifPresent(mob -> {
+-                     target.set(mob);
++                     target.set((T)mob);
+                      lookTarget.set(new EntityTracker(mob, true));
+                      walkTarget.set(new WalkTarget(new EntityTracker(mob, false), speedModifier, stopDistance));
+                   });
+diff --git a/net/minecraft/world/entity/animal/allay/AllayAi.java b/net/minecraft/world/entity/animal/allay/AllayAi.java
+index 5cd3ed5..a6e155e 100644
+--- a/net/minecraft/world/entity/animal/allay/AllayAi.java
++++ b/net/minecraft/world/entity/animal/allay/AllayAi.java
+@@ -68,7 +68,7 @@ public class AllayAi {
+          0,
+          ImmutableList.of(
+             new Swim<>(0.8F),
+-            new AnimalPanic(2.5F),
++            new AnimalPanic<>(2.5F),
+             new LookAtTargetSink(45, 90),
+             new MoveToTargetSink(),
+             new CountDownCooldownTicks(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS),
+@@ -88,7 +88,7 @@ public class AllayAi {
+             ),
+             StayCloseToTarget.create(AllayAi::getItemDepositPosition, Predicate.not(AllayAi::hasWantedItem), 4, 16, 2.25F),
+             SetEntityLookTargetSometimes.create(6.0F, UniformInt.of(30, 60)),
+-            new RunOne(
++            new RunOne<Allay>(
+                ImmutableList.of(Pair.of(RandomStroll.fly(1.0F), 2), Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1))
+             )
+          )
+diff --git a/net/minecraft/world/entity/animal/goat/GoatAi.java b/net/minecraft/world/entity/animal/goat/GoatAi.java
+index aef7433..dc10c38 100644
+--- a/net/minecraft/world/entity/animal/goat/GoatAi.java
++++ b/net/minecraft/world/entity/animal/goat/GoatAi.java
+@@ -73,7 +73,7 @@ public class GoatAi {
+          0,
+          ImmutableList.of(
+             new Swim<>(0.8F),
+-            new AnimalPanic(2.0F),
++            new AnimalPanic<>(2.0F),
+             new LookAtTargetSink(45, 90),
+             new MoveToTargetSink(),
+             new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS),
+diff --git a/net/minecraft/world/entity/animal/happyghast/HappyGhastAi.java b/net/minecraft/world/entity/animal/happyghast/HappyGhastAi.java
+index abf902c..0d9b3e2 100644
+--- a/net/minecraft/world/entity/animal/happyghast/HappyGhastAi.java
++++ b/net/minecraft/world/entity/animal/happyghast/HappyGhastAi.java
+@@ -37,7 +37,7 @@ public class HappyGhastAi {
+          0,
+          ImmutableList.of(
+             new Swim<>(0.8F),
+-            new AnimalPanic(2.0F, 0),
++            new AnimalPanic<>(2.0F, 0),
+             new LookAtTargetSink(45, 90),
+             new MoveToTargetSink(),
+             new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
+diff --git a/net/minecraft/world/entity/monster/hoglin/HoglinAi.java b/net/minecraft/world/entity/monster/hoglin/HoglinAi.java
+index baf9bc4..0f0a8f9 100644
+--- a/net/minecraft/world/entity/monster/hoglin/HoglinAi.java
++++ b/net/minecraft/world/entity/monster/hoglin/HoglinAi.java
+@@ -105,7 +105,7 @@ public class HoglinAi {
+             SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.3F, 15, false),
+             createIdleMovementBehaviors(),
+             SetEntityLookTargetSometimes.create(8.0F, UniformInt.of(30, 60)),
+-            EraseMemoryIf.<PathfinderMob>create(HoglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
++            EraseMemoryIf.<Hoglin>create(HoglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
+          ),
+          MemoryModuleType.AVOID_TARGET
+       );
+diff --git a/net/minecraft/world/entity/monster/piglin/PiglinAi.java b/net/minecraft/world/entity/monster/piglin/PiglinAi.java
+index c3775db..ccbb77b 100644
+--- a/net/minecraft/world/entity/monster/piglin/PiglinAi.java
++++ b/net/minecraft/world/entity/monster/piglin/PiglinAi.java
+@@ -181,7 +181,7 @@ public class PiglinAi {
+             new SpearAttack(1.0, 1.0, 2.0F),
+             new SpearRetreat(1.0),
+             MeleeAttack.create(20),
+-            new CrossbowAttack(),
++            new CrossbowAttack<>(),
+             RememberIfHoglinWasKilled.create(),
+             EraseMemoryIf.create(PiglinAi::isNearZombified, MemoryModuleType.ATTACK_TARGET)
+          ),
+@@ -199,7 +199,7 @@ public class PiglinAi {
+             StartAttacking.<Piglin>create((level, piglin) -> piglin.isAdult(), PiglinAi::findNearestValidAttackTarget),
+             BehaviorBuilder.triggerIf(piglin -> !piglin.isDancing(), GoToTargetLocation.create(MemoryModuleType.CELEBRATE_LOCATION, 2, 1.0F)),
+             BehaviorBuilder.triggerIf(Piglin::isDancing, GoToTargetLocation.create(MemoryModuleType.CELEBRATE_LOCATION, 4, 0.6F)),
+-            new RunOne<LivingEntity>(
++            new RunOne<Piglin>(
+                ImmutableList.of(
+                   Pair.of(SetEntityLookTarget.create(EntityTypes.PIGLIN, 8.0F), 1),
+                   Pair.of(RandomStroll.stroll(0.6F, 2, 1), 1),
+@@ -232,7 +232,7 @@ public class PiglinAi {
+             SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.0F, 12, true),
+             createIdleLookBehaviors(),
+             createIdleMovementBehaviors(),
+-            EraseMemoryIf.<PathfinderMob>create(PiglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
++            EraseMemoryIf.<Piglin>create(PiglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
+          ),
+          MemoryModuleType.AVOID_TARGET
+       );
+@@ -254,7 +254,7 @@ public class PiglinAi {
+                      .build()
+                )
+             ),
+-            DismountOrSkipMounting.<LivingEntity>create(8, PiglinAi::wantsToStopRiding)
++            DismountOrSkipMounting.<Piglin>create(8, PiglinAi::wantsToStopRiding)
+          ),
+          MemoryModuleType.RIDE_TARGET
+       );
+diff --git a/net/minecraft/world/entity/monster/piglin/StartHuntingHoglin.java b/net/minecraft/world/entity/monster/piglin/StartHuntingHoglin.java
+index 4e2408d..ffb1a19 100644
+--- a/net/minecraft/world/entity/monster/piglin/StartHuntingHoglin.java
++++ b/net/minecraft/world/entity/monster/piglin/StartHuntingHoglin.java
+@@ -16,12 +16,12 @@ public class StartHuntingHoglin {
+                i.registered(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS)
+             )
+             .apply(i, (huntable, angryAt, huntedRecently, nearestPiglins) -> (level, body, timestamp) -> {
+-               if (!body.isBaby() && !i.<List>tryGet(nearestPiglins).filter(p -> p.stream().anyMatch(StartHuntingHoglin::hasHuntedRecently)).isPresent()) {
++               if (!body.isBaby() && !i.tryGet(nearestPiglins).filter(p -> p.stream().anyMatch(StartHuntingHoglin::hasHuntedRecently)).isPresent()) {
+                   Hoglin target = i.get(huntable);
+                   PiglinAi.setAngerTarget(level, body, target);
+                   PiglinAi.dontKillAnyMoreHoglinsForAWhile(body);
+                   PiglinAi.broadcastAngerTarget(level, body, target);
+-                  i.<List>tryGet(nearestPiglins).ifPresent(p -> p.forEach(PiglinAi::dontKillAnyMoreHoglinsForAWhile));
++                  i.tryGet(nearestPiglins).ifPresent(p -> p.forEach(PiglinAi::dontKillAnyMoreHoglinsForAWhile));
+                   return true;
+                } else {
+                   return false;
+diff --git a/net/minecraft/world/item/AdventureModePredicate.java b/net/minecraft/world/item/AdventureModePredicate.java
+index 89dad0e..7e63cb6 100644
+--- a/net/minecraft/world/item/AdventureModePredicate.java
++++ b/net/minecraft/world/item/AdventureModePredicate.java
+@@ -116,7 +116,7 @@ public class AdventureModePredicate {
+       return predicates.stream()
+          .flatMap(predicatex -> predicatex.blocks().orElseThrow().stream())
+          .distinct()
+-         .map(block -> block.value().getName().withStyle(ChatFormatting.DARK_GRAY))
++         .<Component>map(block -> block.value().getName().withStyle(ChatFormatting.DARK_GRAY))
+          .toList();
+    }
+ 
+diff --git a/net/minecraft/world/item/HoneycombItem.java b/net/minecraft/world/item/HoneycombItem.java
+index 3436cb3..a8de1a4 100644
+--- a/net/minecraft/world/item/HoneycombItem.java
++++ b/net/minecraft/world/item/HoneycombItem.java
+@@ -69,7 +69,7 @@ public class HoneycombItem extends Item implements SignApplicator {
+       Level level = context.getLevel();
+       BlockPos pos = context.getClickedPos();
+       BlockState oldState = level.getBlockState(pos);
+-      return getWaxed(oldState).map(waxedState -> {
++      return getWaxed(oldState).<InteractionResult>map(waxedState -> {
+          Player player = context.getPlayer();
+          ItemStack itemInHand = context.getItemInHand();
+          if (player instanceof ServerPlayer serverPlayer) {
+diff --git a/net/minecraft/world/item/component/KineticWeapon.java b/net/minecraft/world/item/component/KineticWeapon.java
+index a782eff..9ba6d45 100644
+--- a/net/minecraft/world/item/component/KineticWeapon.java
++++ b/net/minecraft/world/item/component/KineticWeapon.java
+@@ -112,7 +112,7 @@ public record KineticWeapon(
+          for (EntityHitResult hitResult : ProjectileUtil.getHitEntitiesAlong(
+                livingEntity, attackRange, e -> PiercingWeapon.canHitEntity(livingEntity, e), ClipContext.Block.COLLIDER
+             )
+-            .map(a -> List.of(), e -> (Collection)e)) {
++            .map(a -> List.<EntityHitResult>of(), e -> e)) {
+             Entity otherEntity = hitResult.getEntity();
+             if (otherEntity instanceof EnderDragonPart dragonPart) {
+                otherEntity = dragonPart.parentMob;
+diff --git a/net/minecraft/world/item/component/PiercingWeapon.java b/net/minecraft/world/item/component/PiercingWeapon.java
+index 3a0e186..99f8765 100644
+--- a/net/minecraft/world/item/component/PiercingWeapon.java
++++ b/net/minecraft/world/item/component/PiercingWeapon.java
+@@ -80,7 +80,7 @@ public record PiercingWeapon(boolean dealsKnockback, boolean dismounts, Optional
+       boolean hitSomething = false;
+ 
+       for (EntityHitResult hitResult : ProjectileUtil.getHitEntitiesAlong(attacker, attackRange, e1 -> canHitEntity(attacker, e1), ClipContext.Block.COLLIDER)
+-         .map(a -> List.of(), e -> (Collection)e)) {
++         .map(a -> List.<EntityHitResult>of(), e -> e)) {
+          hitSomething |= attacker.stabAttack(hand, hitResult.getEntity(), damage, true, this.dealsKnockback, this.dismounts);
+       }
+ 
+diff --git a/net/minecraft/world/item/crafting/RecipeHolder.java b/net/minecraft/world/item/crafting/RecipeHolder.java
+index 21921a4..87f70ed 100644
+--- a/net/minecraft/world/item/crafting/RecipeHolder.java
++++ b/net/minecraft/world/item/crafting/RecipeHolder.java
+@@ -12,7 +12,7 @@ public record RecipeHolder<T extends Recipe<?>>(ResourceKey<Recipe<?>> id, T val
+    );
+ 
+    public static <T extends Recipe<?>> RecipeHolder<T> wrap(final Holder.Reference<T> holder) {
+-      ResourceKey<Recipe<?>> key = holder.key();
++      ResourceKey<Recipe<?>> key = (ResourceKey<Recipe<?>>)(ResourceKey<?>)holder.key();
+       return new RecipeHolder<>(key, holder.value());
+    }
+ 
+diff --git a/net/minecraft/world/item/crafting/RecipeMap.java b/net/minecraft/world/item/crafting/RecipeMap.java
+index 046114c..787a7e9 100644
+--- a/net/minecraft/world/item/crafting/RecipeMap.java
++++ b/net/minecraft/world/item/crafting/RecipeMap.java
+@@ -34,7 +34,7 @@ public class RecipeMap {
+    }
+ 
+    public <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(final RecipeType<T> type) {
+-      return (Collection<RecipeHolder<T>>)this.byType.get(type);
++      return (Collection<RecipeHolder<T>>)(Collection<?>)this.byType.get(type);
+    }
+ 
+    public Collection<RecipeHolder<?>> values() {
+diff --git a/net/minecraft/world/level/biome/Climate.java b/net/minecraft/world/level/biome/Climate.java
+index e63bc2a..b2dd506 100644
+--- a/net/minecraft/world/level/biome/Climate.java
++++ b/net/minecraft/world/level/biome/Climate.java
+@@ -297,7 +297,7 @@ public class Climate {
+          }
+ 
+          List<Climate.RTree.Leaf<T>> leaves = values.stream()
+-            .map(p -> new Climate.RTree.Leaf(p.getFirst(), p.getSecond()))
++            .map(p -> new Climate.RTree.Leaf<>(p.getFirst(), p.getSecond()))
+             .collect(Collectors.toCollection(ArrayList::new));
+          return new Climate.RTree<>(build(dimensions, leaves, childrenPerNode));
+       }
+diff --git a/net/minecraft/world/level/block/BaseEntityBlock.java b/net/minecraft/world/level/block/BaseEntityBlock.java
+index 0aaaa9f..948e4c3 100644
+--- a/net/minecraft/world/level/block/BaseEntityBlock.java
++++ b/net/minecraft/world/level/block/BaseEntityBlock.java
+@@ -30,6 +30,6 @@ public abstract class BaseEntityBlock extends Block implements EntityBlock {
+    protected static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
+       final BlockEntityType<A> actual, final BlockEntityType<E> expected, final @Nullable BlockEntityTicker<? super E> ticker
+    ) {
+-      return expected == actual ? ticker : null;
++      return expected == actual ? (BlockEntityTicker<A>) ticker : null;
+    }
+ }
+diff --git a/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java b/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java
+index 486e502..55c9dbb 100644
+--- a/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java
+@@ -103,7 +103,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BoundingBoxR
+    }
+ 
+    public Component getTestName() {
+-      return this.test().map(key -> Component.literal(key.identifier().toString())).orElse(INVALID_TEST_NAME);
++      return this.test().<Component>map(key -> Component.literal(key.identifier().toString())).orElse(INVALID_TEST_NAME);
+    }
+ 
+    private Optional<Holder.Reference<GameTestInstance>> getTestHolder() {
+diff --git a/net/minecraft/world/level/dimension/end/EnderDragonFight.java b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
+index dded428..e2b5d08 100644
+--- a/net/minecraft/world/level/dimension/end/EnderDragonFight.java
++++ b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
+@@ -112,7 +112,7 @@ public class EnderDragonFight extends SavedData {
+             UUIDUtil.CODEC.lenientOptionalFieldOf("dragon_uuid").forGetter(fight -> Optional.ofNullable(fight.dragonUUID)),
+             BlockPos.CODEC.lenientOptionalFieldOf("exit_portal_location").forGetter(fight -> Optional.ofNullable(fight.exitPortalLocation)),
+             Codec.list(Codec.INT).lenientOptionalFieldOf("gateways", new ArrayList<>()).forGetter(fight -> fight.gateways),
+-            Codec.list(EntityReference.codec()).optionalFieldOf("respawn_crystals", List.of()).forGetter(fight -> fight.respawnCrystals)
++            Codec.list(EntityReference.<EndCrystal>codec()).optionalFieldOf("respawn_crystals", List.of()).forGetter(fight -> fight.respawnCrystals)
+          )
+          .apply(i, EnderDragonFight::new)
+    );
+diff --git a/net/minecraft/world/level/gamerules/GameRuleMap.java b/net/minecraft/world/level/gamerules/GameRuleMap.java
+index f9d3753..92fefd1 100644
+--- a/net/minecraft/world/level/gamerules/GameRuleMap.java
++++ b/net/minecraft/world/level/gamerules/GameRuleMap.java
+@@ -16,7 +16,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
+ import org.jspecify.annotations.Nullable;
+ 
+ public final class GameRuleMap extends SavedData {
+-   public static final Codec<GameRuleMap> CODEC = Codec.dispatchedMap(BuiltInRegistries.GAME_RULE.byNameCodec(), GameRule::valueCodec)
++   public static final Codec<GameRuleMap> CODEC = Codec.<GameRule<?>, Object>dispatchedMap(BuiltInRegistries.GAME_RULE.byNameCodec(), rule -> (Codec<Object>) rule.valueCodec())
+       .xmap(GameRuleMap::ofTrusted, GameRuleMap::map);
+    public static final SavedDataType<GameRuleMap> TYPE = new SavedDataType<>(
+       Identifier.withDefaultNamespace("game_rules"), GameRuleMap::of, CODEC, DataFixTypes.SAVED_DATA_GAME_RULES
+diff --git a/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java b/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java
+index a5cf112..7176acd 100644
+--- a/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java
++++ b/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java
+@@ -133,20 +133,9 @@ public record IntervalSelectFunction(DensityFunction input, FloatList thresholds
+                   i++;
+                }
+             } finally {
+-               DensityBuffer[] var14 = buffers;
+-               int var15 = var14.length;
+-               int var16 = 0;
+-
+-               while (true) {
+-                  if (var16 >= var15) {
+-                     ;
+-                  } else {
+-                     DensityBuffer buffer2 = var14[var16];
+-                     if (buffer2 != outputBuffer && buffer2 instanceof ScopedDensityBuffer scoped1) {
+-                        scoped1.close();
+-                     }
+-
+-                     var16++;
++               for (DensityBuffer buffer2 : buffers) {
++                  if (buffer2 != outputBuffer && buffer2 instanceof ScopedDensityBuffer scoped1) {
++                     scoped1.close();
+                   }
+                }
+             }
+diff --git a/net/minecraft/world/level/levelgen/feature/MultifaceGrowthFeature.java b/net/minecraft/world/level/levelgen/feature/MultifaceGrowthFeature.java
+index 0128c7b..4a89efa 100644
+--- a/net/minecraft/world/level/levelgen/feature/MultifaceGrowthFeature.java
++++ b/net/minecraft/world/level/levelgen/feature/MultifaceGrowthFeature.java
+@@ -65,7 +65,7 @@ public record MultifaceGrowthFeature(
+       } else if (!(this.placeBlock instanceof MultifaceSpreadeableBlock placerBlock)) {
+          return false;
+       } else {
+-         List var13 = this.getShuffledDirections(random);
++         List<Direction> var13 = this.getShuffledDirections(random);
+          if (this.placeGrowthIfPossible(placerBlock, level, origin, level.getBlockState(origin), random, var13)) {
+             return true;
+          }
+diff --git a/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java b/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java
+index 18f23ff..070f847 100644
+--- a/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java
++++ b/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java
+@@ -19,7 +19,7 @@ public record EnvironmentAttributeCheck<Value>(EnvironmentAttribute<Value> attri
+ 
+    @Override
+    public MapCodec<EnvironmentAttributeCheck<Value>> codec() {
+-      return (MapCodec<EnvironmentAttributeCheck<Value>>)MAP_CODEC;
++      return (MapCodec<EnvironmentAttributeCheck<Value>>)(MapCodec<?>)MAP_CODEC;
+    }
+ 
+    @Override
+diff --git a/com/mojang/blaze3d/pipeline/PipelineBuilder.java b/com/mojang/blaze3d/pipeline/PipelineBuilder.java
+index 310412fc71..f5bb6379ab 100644
+--- a/com/mojang/blaze3d/pipeline/PipelineBuilder.java
++++ b/com/mojang/blaze3d/pipeline/PipelineBuilder.java
+@@ -47,7 +47,7 @@ public class PipelineBuilder implements UncheckedAutoCloseable {
+       this.compiler.close();
+    }
+ 
+-   private CompiledRenderPipeline.CreateInfo generateBackendCreateInfo(
++   private CompiledRenderPipeline.@Nullable CreateInfo generateBackendCreateInfo(
+       final RenderPipeline pipeline, final RenderPassLayout.Subpass subpass, final ShaderSource shaderSource
+    ) {
+       EnumMap<ShaderType, SpvModule> shaderSources = new EnumMap<>(ShaderType.class);
+diff --git a/com/mojang/blaze3d/vertex/UberGpuBuffer.java b/com/mojang/blaze3d/vertex/UberGpuBuffer.java
+index d2320a4cbb..29a7b204d4 100644
+--- a/com/mojang/blaze3d/vertex/UberGpuBuffer.java
++++ b/com/mojang/blaze3d/vertex/UberGpuBuffer.java
+@@ -37,7 +37,7 @@ public class UberGpuBuffer<T> implements AutoCloseable {
+       this.stagingBuffer = stagingBuffer;
+    }
+ 
+-   public <U extends T> boolean addAllocation(final U allocationKey, final UberGpuBuffer.UploadCallback<U> callback, final ByteBuffer buffer) {
++   public <U extends T> boolean addAllocation(final U allocationKey, final UberGpuBuffer.@Nullable UploadCallback<U> callback, final ByteBuffer buffer) {
+       StagingBuffer.BufferHandle handle = this.stagingBuffer.tryAppend(buffer);
+       if (handle == null) {
+          return false;
+diff --git a/com/mojang/realmsclient/dto/RealmsJoinInformation.java b/com/mojang/realmsclient/dto/RealmsJoinInformation.java
+index 8bd0ccdfb6..41ce22ebcc 100644
+--- a/com/mojang/realmsclient/dto/RealmsJoinInformation.java
++++ b/com/mojang/realmsclient/dto/RealmsJoinInformation.java
+@@ -1,5 +1,6 @@
+ package com.mojang.realmsclient.dto;
+ 
++import com.google.gson.annotations.JsonAdapter;
+ import com.google.gson.annotations.SerializedName;
+ import com.mojang.logging.LogUtils;
+ import org.jspecify.annotations.Nullable;
+@@ -30,7 +31,8 @@ public record RealmsJoinInformation(
+    }
+ 
+    public record RegionData(
+-      @SerializedName("regionName") @Nullable RealmsRegion region, @SerializedName("serviceQuality") @Nullable ServiceQuality serviceQuality
++      @SerializedName("regionName") @JsonAdapter(RealmsRegion.RealmsRegionJsonAdapter.class) @Nullable RealmsRegion region,
++      @SerializedName("serviceQuality") @JsonAdapter(ServiceQuality.RealmsServiceQualityJsonAdapter.class) @Nullable ServiceQuality serviceQuality
+    ) implements ReflectionBasedSerialization {
+    }
+ }
+diff --git a/com/mojang/realmsclient/dto/RegionDataDto.java b/com/mojang/realmsclient/dto/RegionDataDto.java
+index fe95abcbd3..c52a47cb78 100644
+--- a/com/mojang/realmsclient/dto/RegionDataDto.java
++++ b/com/mojang/realmsclient/dto/RegionDataDto.java
+@@ -1,7 +1,9 @@
+ package com.mojang.realmsclient.dto;
+ 
++import com.google.gson.annotations.JsonAdapter;
+ import com.google.gson.annotations.SerializedName;
+ 
+-public record RegionDataDto(@SerializedName("regionName") RealmsRegion region, @SerializedName("serviceQuality") ServiceQuality serviceQuality)
++public record RegionDataDto(@SerializedName("regionName") @JsonAdapter(RealmsRegion.RealmsRegionJsonAdapter.class) RealmsRegion region,
++      @SerializedName("serviceQuality") @JsonAdapter(ServiceQuality.RealmsServiceQualityJsonAdapter.class) ServiceQuality serviceQuality)
+    implements ReflectionBasedSerialization {
+ }
+diff --git a/com/mojang/renderpearl/backend/opengl/GlDevice.java b/com/mojang/renderpearl/backend/opengl/GlDevice.java
+index 3ab43e9621..b5c29558e6 100644
+--- a/com/mojang/renderpearl/backend/opengl/GlDevice.java
++++ b/com/mojang/renderpearl/backend/opengl/GlDevice.java
+@@ -90,27 +90,30 @@ class GlDevice implements GpuDeviceBackend {
+       this.glContext = glContext;
+       this.makeCurrent(0L);
+ 
+-      try (MemoryStack stack = MemoryStack.stackPush()) {
+-         IntBuffer majorVersion = stack.callocInt(1);
+-         IntBuffer minorVersion = stack.callocInt(1);
+-         SDLVideo.SDL_GL_GetAttribute(17, majorVersion);
+-         SDLVideo.SDL_GL_GetAttribute(18, minorVersion);
+-         if (majorVersion.get(0) < 3 || majorVersion.get(0) == 3 && minorVersion.get(0) < 3) {
+-            throw new BackendCreationException(
+-               "Failed to create OpenGL 3.3 context, got OpenGL " + majorVersion.get(0) + "." + minorVersion.get(0),
+-               BackendCreationException.Reason.OPENGL_MISSING
+-            );
+-         }
++      try {
++         try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer majorVersion = stack.callocInt(1);
++            IntBuffer minorVersion = stack.callocInt(1);
++            SDLVideo.SDL_GL_GetAttribute(17, majorVersion);
++            SDLVideo.SDL_GL_GetAttribute(18, minorVersion);
++            if (majorVersion.get(0) < 3 || majorVersion.get(0) == 3 && minorVersion.get(0) < 3) {
++               throw new BackendCreationException(
++                  "Failed to create OpenGL 3.3 context, got OpenGL " + majorVersion.get(0) + "." + minorVersion.get(0),
++                  BackendCreationException.Reason.OPENGL_MISSING
++               );
++            }
++
++            long secondWindow = backend.createWindow("Minecraft - RenderPearl OpenGL Hidden Test Window", 320, 480, 2147614728L);
++            if (secondWindow == 0L) {
++               throw new BackendCreationException(
++                  "Failed to create window for OpenGL after creating context: " + Objects.requireNonNullElse(SDLError.SDL_GetError(), "<no error>"),
++                  BackendCreationException.Reason.OPENGL_MISSING
++               );
++            }
+ 
+-         long secondWindow = backend.createWindow("Minecraft - RenderPearl OpenGL Hidden Test Window", 320, 480, 2147614728L);
+-         if (secondWindow == 0L) {
+-            throw new BackendCreationException(
+-               "Failed to create window for OpenGL after creating context: " + Objects.requireNonNullElse(SDLError.SDL_GetError(), "<no error>"),
+-               BackendCreationException.Reason.OPENGL_MISSING
+-            );
++            SDLVideo.SDL_DestroyWindow(secondWindow);
+          }
+ 
+-         SDLVideo.SDL_DestroyWindow(secondWindow);
+          GLCapabilities capabilities = GL.createCapabilities();
+          Set<String> enabledExtensions = new HashSet<>();
+          int maxSupportedAnisotropy;
+diff --git a/com/mojang/renderpearl/backend/vulkan/VulkanBackend.java b/com/mojang/renderpearl/backend/vulkan/VulkanBackend.java
+index 821edaec8e..abd4690727 100644
+--- a/com/mojang/renderpearl/backend/vulkan/VulkanBackend.java
++++ b/com/mojang/renderpearl/backend/vulkan/VulkanBackend.java
+@@ -316,7 +316,7 @@ public class VulkanBackend implements GpuBackend {
+       }
+    }
+ 
+-   private static BackendCreationException checkDeviceSuitability(
++   private static @Nullable BackendCreationException checkDeviceSuitability(
+       final VkPhysicalDevice vkPhysicalDevice, final Set<FeatureSet> requiredFeatureSets, final Set<FeatureSet> requiredIfExtensionsAvailable
+    ) throws BackendCreationException {
+       if (!deviceMeetsFeatureQueryRequirements(vkPhysicalDevice)) {
+diff --git a/com/mojang/renderpearl/frontend/shaders/PipelineValidator.java b/com/mojang/renderpearl/frontend/shaders/PipelineValidator.java
+index f386bd3ccf..b79430e54c 100644
+--- a/com/mojang/renderpearl/frontend/shaders/PipelineValidator.java
++++ b/com/mojang/renderpearl/frontend/shaders/PipelineValidator.java
+@@ -24,6 +24,7 @@ import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
+ import java.util.Optional;
++import org.jspecify.annotations.Nullable;
+ import org.lwjgl.util.shaderc.SPV;
+ 
+ public class PipelineValidator {
+@@ -352,7 +353,7 @@ public class PipelineValidator {
+       }
+    }
+ 
+-   private static Int2ObjectMap<PipelineValidator.InterfaceVariableInfo> generateSlotMap(
++   private static Int2ObjectMap<PipelineValidator.@Nullable InterfaceVariableInfo> generateSlotMap(
+       final List<SpvModule.Reflection.InterfaceVariable> interfaceVariables, final String stageName, final ShaderType shaderType
+    ) throws ShaderCompileException {
+       Int2ObjectMap<PipelineValidator.InterfaceVariableInfo> slotMap = new Int2ObjectArrayMap<>();
+diff --git a/net/minecraft/client/gui/screens/worldselection/CreateWorldScreen.java b/net/minecraft/client/gui/screens/worldselection/CreateWorldScreen.java
+index 4b1d6b8624..7025abcadb 100644
+--- a/net/minecraft/client/gui/screens/worldselection/CreateWorldScreen.java
++++ b/net/minecraft/client/gui/screens/worldselection/CreateWorldScreen.java
+@@ -587,7 +587,7 @@ public class CreateWorldScreen extends Screen {
+       return Optional.empty();
+    }
+ 
+-   public static Path createTempDataPackDirFromExistingWorld(final Path sourcePackDir, final Minecraft minecraft) {
++   public static @Nullable Path createTempDataPackDirFromExistingWorld(final Path sourcePackDir, final Minecraft minecraft) {
+       MutableObject<Path> tempDataPackDir = new MutableObject<>();
+ 
+       try (Stream<Path> dataPackContents = Files.walk(sourcePackDir)) {
+diff --git a/net/minecraft/client/multiplayer/chat/ChatLog.java b/net/minecraft/client/multiplayer/chat/ChatLog.java
+index 86f7ee1a9f..f722f8334f 100644
+--- a/net/minecraft/client/multiplayer/chat/ChatLog.java
++++ b/net/minecraft/client/multiplayer/chat/ChatLog.java
+@@ -30,7 +30,7 @@ public class ChatLog {
+    }
+ 
+    private ChatLog(final int capacity, final List<LoggedChatEvent> buffer) {
+-      this.buffer = buffer.toArray(LoggedChatEvent[]::new);
++      this.buffer = buffer.toArray(size -> new LoggedChatEvent[capacity]);
+       this.nextId = buffer.size();
+    }
+ 
+diff --git a/net/minecraft/client/renderer/feature/phase/SimpleFeatureRenderPhase.java b/net/minecraft/client/renderer/feature/phase/SimpleFeatureRenderPhase.java
+index e0d2a45d0e..097d9b3a24 100644
+--- a/net/minecraft/client/renderer/feature/phase/SimpleFeatureRenderPhase.java
++++ b/net/minecraft/client/renderer/feature/phase/SimpleFeatureRenderPhase.java
+@@ -65,7 +65,7 @@ public class SimpleFeatureRenderPhase implements FeatureRenderPhase<SubmitNode>
+       }
+    }
+ 
+-   private static <V> V[] maybeShuffle(final V[] array) {
++   private static <V extends @Nullable Object> V[] maybeShuffle(final V[] array) {
+       if (SharedConstants.DEBUG_SHUFFLE_MODELS) {
+          V[] shuffled = Arrays.copyOf(array, array.length);
+          ArrayUtils.shuffle(shuffled);
+diff --git a/net/minecraft/client/sounds/ChannelAccess.java b/net/minecraft/client/sounds/ChannelAccess.java
+index af63b4a860..17d7c87a1f 100644
+--- a/net/minecraft/client/sounds/ChannelAccess.java
++++ b/net/minecraft/client/sounds/ChannelAccess.java
+@@ -22,7 +22,7 @@ public class ChannelAccess {
+       this.executor = executor;
+    }
+ 
+-   public CompletableFuture<ChannelAccess.ChannelHandle> createHandle(final Library.Pool pool) {
++   public CompletableFuture<ChannelAccess.@Nullable ChannelHandle> createHandle(final Library.Pool pool) {
+       CompletableFuture<ChannelAccess.ChannelHandle> result = new CompletableFuture<>();
+       this.executor.execute(() -> {
+          Channel channel = this.library.acquireChannel(pool);
+diff --git a/net/minecraft/core/component/PatchedDataComponentMap.java b/net/minecraft/core/component/PatchedDataComponentMap.java
+index cc6b7f6796..1804fbdde7 100644
+--- a/net/minecraft/core/component/PatchedDataComponentMap.java
++++ b/net/minecraft/core/component/PatchedDataComponentMap.java
+@@ -80,7 +80,7 @@ public final class PatchedDataComponentMap implements DataComponentMap {
+       return this.set(value.type(), value.value());
+    }
+ 
+-   public <T> T remove(final DataComponentType<? extends T> type) {
++   public <T> @Nullable T remove(final DataComponentType<? extends T> type) {
+       this.ensureMapOwnership();
+       T defaultValue = this.prototype.get(type);
+       Object lastValue;
+diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+index e1b122c0e5..58d876d679 100644
+--- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+@@ -6,6 +6,7 @@ import com.mojang.authlib.services.ProfileResult;
+ import com.mojang.logging.LogUtils;
+ import java.net.InetAddress;
+ import java.net.InetSocketAddress;
++import java.net.SocketAddress;
+ import java.security.MessageDigest;
+ import java.util.Objects;
+ import java.util.OptionalInt;
+@@ -239,8 +240,9 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+          }
+ 
+          private @Nullable InetAddress getAddress() {
++            SocketAddress remoteAddress = ServerLoginPacketListenerImpl.this.connection.getRemoteAddress();
+             return ServerLoginPacketListenerImpl.this.server.getPreventProxyConnections()
+-                  && ServerLoginPacketListenerImpl.this.connection.getRemoteAddress() instanceof InetSocketAddress inetSocketAddress
++                  && remoteAddress instanceof InetSocketAddress inetSocketAddress
+                ? inetSocketAddress.getAddress()
+                : null;
+          }
+diff --git a/net/minecraft/util/StaticCache2D.java b/net/minecraft/util/StaticCache2D.java
+index a97b03c31a..174d2b1863 100644
+--- a/net/minecraft/util/StaticCache2D.java
++++ b/net/minecraft/util/StaticCache2D.java
+@@ -33,7 +33,7 @@ public class StaticCache2D<T> {
+       }
+    }
+ 
+-   public <U> StaticCache2D<U> map(final StaticCache2D.MappingFunction<T, U> function) {
++   public <U extends @Nullable Object> StaticCache2D<U> map(final StaticCache2D.MappingFunction<T, U> function) {
+       return new StaticCache2D(this.minX, this.minZ, this.sizeX, this.sizeZ, (x, z) -> (T)function.apply(this.get(x, z), x, z));
+    }
+ 
+diff --git a/net/minecraft/util/datafix/fixes/ChunkPalettedStorageFix.java b/net/minecraft/util/datafix/fixes/ChunkPalettedStorageFix.java
+index d7b7d1aad6..c3955ff624 100644
+--- a/net/minecraft/util/datafix/fixes/ChunkPalettedStorageFix.java
++++ b/net/minecraft/util/datafix/fixes/ChunkPalettedStorageFix.java
+@@ -288,7 +288,6 @@ public class ChunkPalettedStorageFix extends DataFix {
+             }
+          }
+       });
+-      private static final Dynamic<?> AIR = ChunkPalettedStorageFix.legacyBlockState("minecraft:air");
+ 
+       private static void mapSkull(final Map<String, Dynamic<?>> map, final int i, final String name, final String type) {
+          map.put(i + "north", ChunkPalettedStorageFix.legacyBlockState("minecraft:" + name + "_wall_" + type, Map.of("facing", "north")));
+@@ -685,6 +684,8 @@ public class ChunkPalettedStorageFix extends DataFix {
+          VIRTUAL.set(139);
+          VIRTUAL.set(199);
+       }
++
++      private static final Dynamic<?> AIR = ChunkPalettedStorageFix.legacyBlockState("minecraft:air");
+    }
+ 
+    private static final class Palette {
+diff --git a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
+index 09628bd1c2..25c8f3f7ea 100644
+--- a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
++++ b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
+@@ -341,7 +341,8 @@ public class HappyGhast extends Animal {
+ 
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+-      return this.isWearingBodyArmor() && !this.isOnStillTimeout() && this.getFirstPassenger() instanceof Player player
++      Entity firstPassenger = this.getFirstPassenger();
++      return this.isWearingBodyArmor() && !this.isOnStillTimeout() && firstPassenger instanceof Player player
+          ? player
+          : super.getControllingPassenger();
+    }
+diff --git a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+index 8032a20ecb..404f96aa63 100644
+--- a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
++++ b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+@@ -168,7 +168,8 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+ 
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+-      return this.isSaddled() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger();
++      Entity firstPassenger = this.getFirstPassenger();
++      return this.isSaddled() && firstPassenger instanceof Player player ? player : super.getControllingPassenger();
+    }
+ 
+    @Override
+diff --git a/net/minecraft/world/item/enchantment/EnchantmentHelper.java b/net/minecraft/world/item/enchantment/EnchantmentHelper.java
+index f8b4c989c4..b4e0edbf62 100644
+--- a/net/minecraft/world/item/enchantment/EnchantmentHelper.java
++++ b/net/minecraft/world/item/enchantment/EnchantmentHelper.java
+@@ -464,7 +464,7 @@ public class EnchantmentHelper {
+       }
+    }
+ 
+-   public static <T> Pair<T, Integer> getHighestLevel(final ItemStack item, final DataComponentType<T> effectType) {
++   public static <T> @Nullable Pair<T, Integer> getHighestLevel(final ItemStack item, final DataComponentType<T> effectType) {
+       MutableObject<Pair<T, Integer>> found = new MutableObject<>();
+       runIterationOnItem(item, (enchantment, level) -> {
+          if (found.get() == null || found.get().getSecond() < level) {
+diff --git a/net/minecraft/world/level/block/BellBlock.java b/net/minecraft/world/level/block/BellBlock.java
+index d287d05b53..1803947770 100644
+--- a/net/minecraft/world/level/block/BellBlock.java
++++ b/net/minecraft/world/level/block/BellBlock.java
+@@ -127,7 +127,8 @@ public class BellBlock extends BaseEntityBlock {
+    }
+ 
+    public boolean attemptToRing(final @Nullable Entity ringingEntity, final Level level, final BlockPos pos, @Nullable Direction direction) {
+-      if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BellBlockEntity bellBlockEntity) {
++      BlockEntity blockEntity = level.getBlockEntity(pos);
++      if (!level.isClientSide() && blockEntity instanceof BellBlockEntity bellBlockEntity) {
+          if (direction == null) {
+             direction = level.getBlockState(pos).getValue(FACING);
+          }
+diff --git a/net/minecraft/world/level/block/EndGatewayBlock.java b/net/minecraft/world/level/block/EndGatewayBlock.java
+index 9d7f156545..8106307d63 100644
+--- a/net/minecraft/world/level/block/EndGatewayBlock.java
++++ b/net/minecraft/world/level/block/EndGatewayBlock.java
+@@ -81,12 +81,14 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
+    protected void entityInside(
+       final BlockState state, final Level level, final BlockPos pos, final Entity entity, final InsideBlockEffectApplier effectApplier, final boolean isPrecise
+    ) {
+-      if (entity.canUsePortal(false)
+-         && !level.isClientSide()
+-         && level.getBlockEntity(pos) instanceof TheEndGatewayBlockEntity endGatewayBlockEntity
+-         && !endGatewayBlockEntity.isCoolingDown()) {
+-         entity.setAsInsidePortal(this, pos);
+-         TheEndGatewayBlockEntity.triggerCooldown(level, pos, state, endGatewayBlockEntity);
++      if (entity.canUsePortal(false)) {
++         BlockEntity blockEntity = level.getBlockEntity(pos);
++         if (!level.isClientSide()
++            && blockEntity instanceof TheEndGatewayBlockEntity endGatewayBlockEntity
++            && !endGatewayBlockEntity.isCoolingDown()) {
++            entity.setAsInsidePortal(this, pos);
++            TheEndGatewayBlockEntity.triggerCooldown(level, pos, state, endGatewayBlockEntity);
++         }
+       }
+    }
+ 
+diff --git a/net/minecraft/world/level/block/EnderChestBlock.java b/net/minecraft/world/level/block/EnderChestBlock.java
+index 3167fb8771..4bafbab157 100644
+--- a/net/minecraft/world/level/block/EnderChestBlock.java
++++ b/net/minecraft/world/level/block/EnderChestBlock.java
+@@ -74,7 +74,8 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
+       final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+       PlayerEnderChestContainer container = player.getEnderChestInventory();
+-      if (container != null && level.getBlockEntity(pos) instanceof EnderChestBlockEntity enderChest) {
++      BlockEntity blockEntity = level.getBlockEntity(pos);
++      if (container != null && blockEntity instanceof EnderChestBlockEntity enderChest) {
+          BlockPos above = pos.above();
+          if (level.getBlockState(above).isRedstoneConductor(level, above)) {
+             return InteractionResult.SUCCESS;
+diff --git a/net/minecraft/world/level/block/entity/StructureBlockEntity.java b/net/minecraft/world/level/block/entity/StructureBlockEntity.java
+index c8fcabe3bd..98790f361d 100644
+--- a/net/minecraft/world/level/block/entity/StructureBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/StructureBlockEntity.java
+@@ -285,7 +285,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
+       }).isPresent();
+    }
+ 
+-   private static Optional<BoundingBox> getEnclosingBoundingBox(final Level level, final BlockPos selfPos, final Identifier structureName) {
++   private static Optional<BoundingBox> getEnclosingBoundingBox(final Level level, final BlockPos selfPos, final @Nullable Identifier structureName) {
+       MutableInt cornerCount = new MutableInt();
+       MutableObject<BoundingBox> result = new MutableObject<>();
+       BlockPos corner1 = new BlockPos(selfPos.getX() - 80, level.getMinY(), selfPos.getZ() - 80);
+diff --git a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
+index 900a9c19ca..30ffdeb230 100644
+--- a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
++++ b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
+@@ -125,7 +125,7 @@ public record SerializableChunkData(
+    private static final String STRUCTURES_TAG = "structures";
+    private static final String STRUCTURE_STARTS_TAG = "starts";
+ 
+-   public static SerializableChunkData parse(
++   public static @Nullable SerializableChunkData parse(
+       final LevelHeightAccessor levelHeight, final PalettedContainerFactory containerFactory, final CompoundTag chunkData
+    ) {
+       if (chunkData.getString("status").isEmpty()) {
+diff --git a/net/minecraft/world/level/entity/PersistentEntitySectionManager.java b/net/minecraft/world/level/entity/PersistentEntitySectionManager.java
+index 30fdf28bd0..d2fc3418a2 100644
+--- a/net/minecraft/world/level/entity/PersistentEntitySectionManager.java
++++ b/net/minecraft/world/level/entity/PersistentEntitySectionManager.java
+@@ -18,6 +18,7 @@ import java.util.Set;
+ import java.util.UUID;
+ import java.util.concurrent.ConcurrentLinkedQueue;
+ import java.util.function.Consumer;
++import java.util.function.LongPredicate;
+ import java.util.stream.Collectors;
+ import java.util.stream.Stream;
+ import net.minecraft.core.BlockPos;
+@@ -226,7 +227,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
+    }
+ 
+    private void processUnloads() {
+-      this.chunksToUnload.removeIf(chunkKey -> this.chunkVisibility.get(chunkKey) != Visibility.HIDDEN ? true : this.processChunkUnload(chunkKey));
++      this.chunksToUnload.removeIf((LongPredicate)chunkKey -> this.chunkVisibility.get(chunkKey) != Visibility.HIDDEN ? true : this.processChunkUnload(chunkKey));
+    }
+ 
+    public void processPendingLoads() {
+@@ -271,7 +272,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
+       while (!chunksToSave.isEmpty()) {
+          this.permanentStorage.flush(false);
+          this.processPendingLoads();
+-         chunksToSave.removeIf(chunkKey -> {
++         chunksToSave.removeIf((LongPredicate)chunkKey -> {
+             boolean shouldUnload = this.chunkVisibility.get(chunkKey) == Visibility.HIDDEN;
+             return shouldUnload ? this.processChunkUnload(chunkKey) : this.storeChunkSections(chunkKey, e -> {});
+          });
+diff --git a/net/minecraft/world/level/levelgen/FlatLevelSource.java b/net/minecraft/world/level/levelgen/FlatLevelSource.java
+index 44c464ef99..f1cdc206da 100644
+--- a/net/minecraft/world/level/levelgen/FlatLevelSource.java
++++ b/net/minecraft/world/level/levelgen/FlatLevelSource.java
+@@ -26,6 +26,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
+ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+ import net.minecraft.world.level.levelgen.structure.StructureSet;
++import org.jspecify.annotations.Nullable;
+ 
+ public class FlatLevelSource extends ChunkGenerator {
+    public static final MapCodec<FlatLevelSource> CODEC = RecordCodecBuilder.mapCodec(
+@@ -67,7 +68,7 @@ public class FlatLevelSource extends ChunkGenerator {
+       final Blender blender,
+       final RandomState randomState,
+       final StructureManager structureManager,
+-      final WorldGenRegion carverBiomeRegion,
++      final @Nullable WorldGenRegion carverBiomeRegion,
+       final Set<Holder<Biome>> possibleBiomes
+    ) {
+       List<BlockState> layers = this.settings.getLayers();
+diff --git a/net/minecraft/world/level/levelgen/NoiseGeneratorSettings.java b/net/minecraft/world/level/levelgen/NoiseGeneratorSettings.java
+index f62d0ffeb8..fa0d11644a 100644
+--- a/net/minecraft/world/level/levelgen/NoiseGeneratorSettings.java
++++ b/net/minecraft/world/level/levelgen/NoiseGeneratorSettings.java
+@@ -28,7 +28,7 @@ public record NoiseGeneratorSettings(
+    Holder<MaterialRule> materialRule,
+    List<SpawnTargetPoint> spawnTarget,
+    int seaLevel,
+-   @Deprecated boolean disableMobGeneration,
++   boolean disableMobGeneration,
+    Optional<Aquifer.Config> aquifers,
+    boolean useLegacyRandomSource,
+    NoiseGeneratorSettings.DebugFunctions debugFunctions
+@@ -67,6 +67,11 @@ public record NoiseGeneratorSettings(
+       Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("floating_islands")
+    );
+ 
++   @Deprecated
++   public boolean disableMobGeneration() {
++      return this.disableMobGeneration;
++   }
++
+    public WorldgenRandom.Algorithm getRandomSource() {
+       return this.useLegacyRandomSource ? WorldgenRandom.Algorithm.LEGACY : WorldgenRandom.Algorithm.XOROSHIRO;
+    }
+diff --git a/net/minecraft/world/level/levelgen/blending/Blender.java b/net/minecraft/world/level/levelgen/blending/Blender.java
+index 8b7e966e21..b7ceb9aba1 100644
+--- a/net/minecraft/world/level/levelgen/blending/Blender.java
++++ b/net/minecraft/world/level/levelgen/blending/Blender.java
+@@ -275,7 +275,7 @@ public class Blender {
+       };
+    }
+ 
+-   private Holder<Biome> blendBiome(final int quartX, final int quartY, final int quartZ) {
++   private @Nullable Holder<Biome> blendBiome(final int quartX, final int quartY, final int quartZ) {
+       MutableFloat closestDistance = new MutableFloat(Float.POSITIVE_INFINITY);
+       MutableObject<Holder<Biome>> closestBiome = new MutableObject<>();
+       this.heightAndBiomeBlendingData
+diff --git a/net/minecraft/world/level/timers/TimerCallbacks.java b/net/minecraft/world/level/timers/TimerCallbacks.java
+index 572e20dd50..67d4795c6c 100644
+--- a/net/minecraft/world/level/timers/TimerCallbacks.java
++++ b/net/minecraft/world/level/timers/TimerCallbacks.java
+@@ -15,6 +15,10 @@ public class TimerCallbacks<C> {
+    private final ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends TimerCallback<C>>> idMapper = new ExtraCodecs.LateBoundIdMapper<>();
+    private final Codec<TimerCallback<C>> codec = this.idMapper.codec(Identifier.CODEC).dispatch(TimerCallback::codec, Function.identity());
+ 
++   @VisibleForTesting
++   public TimerCallbacks() {
++   }
++
+    public TimerCallbacks<C> register(final Identifier id, final MapCodec<? extends TimerCallback<C>> codec) {
+       this.idMapper.put(id, codec);
+       return this;

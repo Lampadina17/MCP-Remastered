@@ -108,19 +108,26 @@ MCP Remastered walks through fourteen steps, and every one of them can be looked
 | 14 | Differential patch | The new version is compared against the previously processed one |
 
 Bytecode patches run before the decompiler on a separate jar when patches are registered. For
-the exact releases 26.1, 26.2 and 26.3, the same seven patches are registered. They recognise a shape in the bytecode and apply
+the exact releases 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1, the same eight patches are registered. They recognise a shape in the bytecode and apply
 everywhere that shape occurs, so a single patch covers every class that carries it.
 
 The patches live in `tool/src/main/java/mcp/remastered/engine/pipeline/patch/bytecode/fixes`. They
 cover the generic conversions that the decompiler cannot rebuild: a superclass method that
 returns its own type, a method of the class that does the same, the target of a lambda that the
 compiler nested in another one, the local of a catch block that the compiler reused, a helper that
-takes a `Class` and returns it, the two local variables of a method that share a name, and the
-method reference that builds a comparator. Some patches change generic signatures or debug names;
+takes a `Class` and returns it, the two local variables of a method that share a name, the
+method reference that builds a comparator, and the reads of `Font.lineHeight`, which the compiler
+replaced with the number 9 while the decompiler dropped the font. Some patches change generic signatures or debug names;
 others insert casts or private helper methods and therefore change executable instructions.
 These transformations aim to preserve gameplay semantics, but compilation alone does not prove
 equivalence. The intermediate patched JAR is unsigned: the original publisher's signature cannot
 remain valid after its classes change.
+
+Vineflower is told to keep the literals of the class files. When it names constants on its own it
+also changes them: a double becomes a float literal, and `x * 57.29…` becomes a multiplication
+followed by a division, which rounds differently. `ReadableLiterals` puts the names back
+(`(float)Math.PI`, `Integer.MAX_VALUE`, `(double)0.1F`) only where the value and the type are exactly
+the same.
 
 What is specific to one class is not patched here. A type witness the compiler wrote and then
 erased, a cast between two unrelated types and a local variable the decompiler did not declare
@@ -134,14 +141,26 @@ decompiler writes. They are unified differences, the format `git diff` writes, a
 applied after the decompilation and before the sources are written to the project, so that the
 tree of the project and the baseline of the differential layer agree.
 
-For 26.3 there is one file, `fixes/26.3/decompiler-fixes.diff`, and it repairs eighty-eight
-classes. Failed repairs now stop preparation instead of publishing a partially repaired tree.
+For 26.3 there is one file, `fixes/26.3/decompiler-fixes.diff`, and it repairs 115
+files. Failed repairs now stop preparation instead of publishing a partially repaired tree.
 
-26.1 and 26.2 have their own `fixes/<version>/decompiler-fixes.diff`, repairing 79 and 82 source
+26.1 and 26.2 have their own `fixes/<version>/decompiler-fixes.diff`, repairing 96 and 104 source
 files respectively. They reuse matching repairs and adapt moved packages, older APIs and generic
 inference failures. The 26.3 diff is not blindly applied to older releases: for example, its Vulkan
 and interval-density-function repairs target classes absent from these versions. Patch registration
 is exact, not a promise of compatibility with every snapshot or maintenance release.
+
+26.4 has its own `fixes/26.4/decompiler-fixes.diff`, repairing 120 source files. Most repairs carry
+over from 26.3; the others follow the code that moved or changed. It also rebuilds, from the
+bytecode, code that Vineflower cannot write: the type switches of `GlCommandEncoder`,
+`VecDeltaCodec`, `EnvironmentAttributeDebugRenderer` and `MonomorphicDelegateTemplate`. The last
+one compiled without a repair, but with two empty methods, and the buffer cleanup of
+`IntervalSelectFunction` compiled as an endless loop: a clean compilation does not reveal either.
+
+26.1.1 and 26.1.2 use the same 96 repairs as 26.1. 26.4.1 changes few classes and needs the same 120 repairs, kept in `fixes/26.4.1/`.
+
+A version without a `fixes/<version>/` folder is still decompiled, but setup warns that its sources
+are unlikely to compile.
 
 A difference that does not apply is not an error that passes unnoticed: the pipeline says which
 file and which piece did not fit, because that means the decompiler wrote something else than it
@@ -250,8 +269,8 @@ unrelated types and a local variable the decompiler did not declare are things t
 the text of the source: the class file carries none of them. Those are repaired by the
 differences of the version, and the general bytecode patches take care of the rest.
 
-For 26.3 the sources of the game compile without a single error: seven general patches and the
-differences of `fixes/26.3/decompiler-fixes.diff`, which repair eighty-eight classes.
+For 26.3 the sources of the game compile without a single error: eight general patches and the
+differences of `fixes/26.3/decompiler-fixes.diff`, which repair 115 files.
 
 ## 🎮 Running the game
 
@@ -423,15 +442,54 @@ generated sources. **Deleting `runtime/game` also deletes saves, screenshots and
 do that only when intentionally resetting local game data. Keep `fixes/`, tool sources and project
 configuration: they are inputs, not disposable output.
 
-### Validation performed for 26.1–26.3
+### Validation performed for 26.1–26.4.1
 
 | Release | ASM-modified classes verified by the JVM | Version-specific repaired files | Decompiled Java files compiled |
 |---------|-----------------------------------------|--------------------------------|--------------------------------|
-| 26.1 | 830 | 79 | 6,882 |
-| 26.2 | 873 | 82 | 7,055 |
-| 26.3 | 885 | 88 | 7,301 |
+| 26.1 | 899 | 96 | 6,882 |
+| 26.1.1 | 899 | 96 | 6,882 |
+| 26.1.2 | 899 | 96 | 6,882 |
+| 26.2 | 942 | 104 | 7,055 |
+| 26.3 | 957 | 115 | 7,301 |
+| 26.4 | 993 | 120 | 7,536 |
+| 26.4.1 | 993 | 120 | 7,537 |
 
-All three source compilations completed with zero errors and 11 warnings. For 26.1 and 26.2,
+All source compilations completed with zero errors. For every release in the table the recompiled classes were also run
+against the original ones: the data generator writes the same files, and the density functions of
+every vanilla noise setting give the same values for the sampled seeds and positions. That
+comparison found defects that compile cleanly, such as a `nextDouble` computed in `float`, which
+changed the generated terrain.
+
+Every method was then compared with the original Mojang jar by executing both versions
+symbolically, side by side: same calls in the same order, same arguments, same conditions, same
+writes, same exception handlers.
+
+| Release | Methods compared | Different |
+|---------|------------------|-----------|
+| 26.1 | 73,568 | 0 |
+| 26.1.1 | 73,568 | 0 |
+| 26.1.2 | 73,569 | 0 |
+| 26.2 | 75,711 | 0 |
+| 26.3 | 79,077 | 0 |
+| 26.4 | 82,108 | 0 |
+| 26.4.1 | 82,116 | 0 |
+
+Lambdas and anonymous classes are compared inside the methods that create them. The comparison was
+tried on 26.4.1 with 6,000 artificial defects and reported 5,981 of them; the ones that were
+examined among the other 19 do not change the behaviour. It found, among others, the chat log
+buffer allocated with the wrong size, a `MemoryStack` kept open for the rest of the `GlDevice`
+constructor and block entities read after a condition instead of before it. A comparison of the
+class structure also found the `@JsonAdapter` annotations missing from the Realms region records.
+All of them are repaired.
+
+The comparison does not look at casts, at the null checks the compiler adds, at line numbers, at the
+numbering of synthetic members or at which exception comes first when pure expressions fail. The
+helper methods the bytecode patches add (`mcp$…`) are extra members, and up to three pieces of
+metadata per release still differ: the generic signatures of `Schema.CODEC` and
+`ArgumentTypeInfos.fixClassType`, and the position of one `@Nullable` in `RenderPassDescriptor`. The
+client itself was not launched for this check.
+
+For 26.1 and 26.2,
 the production source-patch reader was checked against fresh raw sources: every file repair
 applied and reproduced the compiled source contents, ignoring only line-ending differences.
 Tests cover explicit ASM registration and parsing of all three version diffs.
@@ -441,7 +499,7 @@ registry holders and loot codecs. In particular, the integer-to-float adaptation
 providers is written explicitly to match the original lambda bootstrap types. These changes do not
 replace the earlier versions' game algorithms with 26.3 implementations.
 
-The repair review verified application of all 88 file repairs and compilation of all 7,301
+The repair review verified application of all 92 file repairs registered at the time and compilation of all 7,301
 decompiled Java files (zero errors; warnings remain). The regenerated intermediate ASM JAR passed
 JVM loading/verification for all 885 changed classes without bypassing JAR signature checks.
 Targeted differential checks were also performed on selected lambdas and comparators.
